@@ -1,0 +1,691 @@
+% LASNPA 2026 -- backup slides (static), same look as the manim-slides talk.
+% Build: xelatex backup.tex (twice, for the index links and the total page count)
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage{fontspec}
+\setsansfont{Inter}[Scale=0.92]
+\usefonttheme{professionalfonts}   % keep Computer Modern math, as in the animated slides
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{tcolorbox}
+
+\definecolor{redH}{HTML}{C0392B}
+\definecolor{blueC}{HTML}{2980B9}
+\definecolor{greenC}{HTML}{1A7A1A}
+\definecolor{orangeC}{HTML}{D68910}
+\definecolor{ink}{HTML}{222222}
+\definecolor{mute}{HTML}{7A7A7A}
+\definecolor{panel}{HTML}{F4F6F8}
+
+\graphicspath{{/home/claude/js21/figures/}{/home/claude/Figures/}{/home/claude/ms/figs/}}
+
+% ---------------------------------------------------------------- look
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=0.55cm,text margin right=0.55cm}
+\setbeamercolor{normal text}{fg=ink,bg=white}
+\setbeamercolor{structure}{fg=blueC}
+\setbeamercolor{alerted text}{fg=redH}
+\setbeamerfont{normal text}{size=\small}
+\setbeamertemplate{itemize item}{\raisebox{.25ex}{\color{blueC}\tiny$\bullet$}}
+\setbeamertemplate{itemize subitem}{\color{mute}--}
+\setlength{\leftmargini}{1.1em}
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,ht=1.0cm,dp=0pt,leftskip=.45cm]{frametitle}
+    \vbox to 1.0cm{\vfil\usebeamerfont{frametitle}\color{white}\insertframetitle\vfil}
+  \end{beamercolorbox}\vspace{1mm}}
+\setbeamercolor{frametitle}{bg=redH,fg=white}
+\setbeamerfont{frametitle}{size=\large,series=\mdseries}
+\setbeamertemplate{footline}{%
+  \hbox to \paperwidth{\hspace{.2cm}{\fontsize{6}{7}\selectfont\color{mute}LASNPA 2026 \ $\cdot$\ T. S. Domingues, N. Moraes, M. Luzum \ $\cdot$\ USP \quad
+  \hyperlink{bindex}{\color{blueC}$\leftarrow$ backup index}}\hfill
+  {\fontsize{6.5}{7}\selectfont\color{mute}B\insertframenumber\,/\,B\inserttotalframenumber}\hspace{.25cm}}\vspace{.18cm}}
+\setbeamertemplate{background canvas}{}
+
+\newcommand{\src}[1]{\par\vfill{\fontsize{6}{7}\selectfont\color{mute}#1\par}}
+\newcommand{\wip}{{\fontsize{7}{8}\selectfont\color{redH}\textbf{this work, in progress}}}
+\newcommand{\Q}[1]{{\color{blueC}\textbf{Q:} #1}\par\smallskip}
+\newcommand{\pt}{p_T}
+\newcommand{\Sexp}{\Sigma^{\rm exp}}
+\newcommand{\Semu}{\Sigma^{\rm emu}}
+\newcommand{\mean}[1]{\langle #1\rangle}
+\newcommand{\snn}{\sqrt{s_{NN}}}
+\newcommand{\callout}[2][blueC]{\begin{tcolorbox}[colback=#1!8,colframe=#1,boxrule=.6pt,arc=2pt,left=4pt,right=4pt,top=2pt,bottom=2pt]#2\end{tcolorbox}}
+
+\begin{document}
+
+% ================================================================ index
+\begin{frame}[label=bindex]{Backup slides}
+\fontsize{8.6}{10.8}\selectfont
+\begin{columns}[T,onlytextwidth]
+\column{.32\textwidth}
+\textbf{\color{redH}A. The talk in detail}\\[1mm]
+\hyperlink{bLik}{Where σ enters the likelihood}\\
+\hyperlink{bTwo}{Two points, effective $N$}\\
+\hyperlink{bExt}{The extreme example: numbers}\\
+\hyperlink{bSrc}{Sources of correlation}\\
+\hyperlink{bDec}{Correlated vs.\ uncorrelated part}\\[2mm]
+\textbf{\color{redH}B. Method}\\[1mm]
+\hyperlink{bGP}{GP with a noise term}\\
+\hyperlink{bML}{Marginal likelihood: why $r$ is fixed}\\
+\hyperlink{bPD}{Sampling correlated pseudo-data}\\
+\hyperlink{bRec}{Proof of concept: numbers}\\
+\hyperlink{bId}{What the data can and cannot tell}
+\column{.34\textwidth}
+\textbf{\color{redH}C. ALICE data and QGP analysis}\\[1mm]
+\hyperlink{bData}{Data set and references}\\
+\hyperlink{bR}{Inferring $r$ and closure test}\\
+\hyperlink{bRes}{All observables vs.\ smooth fit}\\
+\hyperlink{bSet}{Bayesian setup and runs}\\
+\hyperlink{bMod}{Correlation models}\\
+\hyperlink{bMat}{Correlation matrices}\\
+\hyperlink{bRuns}{All runs: fit quality, shifts, widths}\\
+\hyperlink{bPar}{All parameters}\\
+\hyperlink{bVisc}{Shear and bulk viscosity}\\
+\hyperlink{bCorner}{Corner plot}\\
+\hyperlink{bChk}{Numerical checks}\\
+\hyperlink{bTsw}{Why $T_{\rm sw}$?}\\
+\hyperlink{bJS}{Relation to JETSCAPE App.~D}
+\column{.32\textwidth}
+\textbf{\color{redH}D. Scaled spectra}\\[1mm]
+\hyperlink{bSS}{All alternative covariances}\\
+\hyperlink{bProp}{Propagation to scaled spectra}\\[2mm]
+\textbf{\color{redH}E. Likely questions}\\[1mm]
+\hyperlink{qSmooth}{Physics not smooth?}\\
+\hyperlink{qCross}{Between observables?}\\
+\hyperlink{qAsk}{Why not ask the experiments?}\\
+\hyperlink{qInfl}{Inflated or wrong error bars?}\\
+\hyperlink{qDisc}{Model discrepancy?}\\
+\hyperlink{qNext}{Marginalizing $r$, coverage, next}\\
+\hyperlink{bPSD}{Is the covariance always valid?}\\[2mm]
+\hyperlink{bRefs}{\textbf{\color{redH}References}}
+\end{columns}
+\end{frame}
+
+% ================================================================ A
+\begin{frame}[label=bLik]{Where the uncertainty enters the likelihood}
+\[
+P(\boldsymbol\theta\mid D)\propto\mathcal L(D\mid\boldsymbol\theta)\,P(\boldsymbol\theta),\qquad
+\ln\mathcal L=-\tfrac12\,\Delta y^{T}\Sigma^{-1}\Delta y-\tfrac12\ln\det\Sigma-\tfrac n2\ln2\pi
+\]
+\[
+\Delta y=y_{\rm exp}-y_{\rm model}(\boldsymbol\theta),\qquad
+\Sigma=\underbrace{\Semu(\boldsymbol\theta)}_{\text{emulator: known}}+\underbrace{\Sexp}_{\text{only partly known}}
+\]
+\begin{itemize}
+  \item Experiments publish $\sigma_i^{\rm stat}$ and $\sigma_i^{\rm sys}$ per point: the \textbf{diagonal} of $\Sexp$.
+  \item The off-diagonal elements are, in general, not published for heavy-ion observables.
+  \item Standard practice: $\Sexp_{ij}=\sigma_i^2\,\delta_{ij}$ (every point independent). This is a choice, not a measurement.
+  \item With independent errors $\Delta y^T\Sigma^{-1}\Delta y=\sum_i\Delta y_i^2/\sigma_i^2$: the formula on main slide 3.
+\end{itemize}
+\src{Main slides 3 and 6.}
+\end{frame}
+
+\begin{frame}[label=bTwo]{Two points, and how many independent measurements}
+\begin{columns}[T,onlytextwidth]
+\column{.5\textwidth}
+Two measurements, errors $\sigma$, correlation $\rho$. Rotate: $y_\pm=(y_1\pm y_2)/\sqrt2$
+\[
+\operatorname{Var}(y_+)=\sigma^2(1+\rho),\qquad \operatorname{Var}(y_-)=\sigma^2(1-\rho)
+\]
+\begin{itemize}
+  \item The \textbf{level} (sum) is known \emph{less} precisely.
+  \item The \textbf{shape} (difference) is known \emph{more} precisely.
+\end{itemize}
+\column{.47\textwidth}
+$N$ points, equal $\sigma$, uniform $\rho$:
+\[
+\operatorname{Var}(\bar y)=\frac{\sigma^2}{N}\big[1+(N-1)\rho\big]
+\]
+\[
+\Rightarrow\ N_{\rm eff}=\frac{N}{1+(N-1)\rho}
+\]
+\begin{itemize}
+  \item $N=12$, $\rho=0.95$: $N_{\rm eff}\approx1.05$ for the level.
+  \item Each of the $N-1$ shape directions has variance $\sigma^2(1-\rho)=0.05\,\sigma^2$.
+\end{itemize}
+\end{columns}
+\medskip
+\callout{Correlations do not just rescale error bars: they change \emph{which directions} in data space are well measured. Parameters tied to the level broaden; parameters tied to the shape narrow; the best fit can move.}
+\src{Main slide 4.}
+\end{frame}
+
+\begin{frame}[label=bExt]{The extreme example: setup and numbers}
+\centering\includegraphics[width=.8\linewidth]{ext_backup.pdf}\\[-1mm]
+\raggedright\fontsize{7.5}{9}\selectfont
+\begin{columns}[T,onlytextwidth]
+\column{.5\textwidth}
+$x=1\dots12$, \ $f=3e^{-x/9}+0.4$, \ $\sigma_i=0.08f_i$\\
+$\Sigma_{ij}=\sigma_i\sigma_j[\rho+(1-\rho)\delta_{ij}]$ (compound symmetry)\\
+A $=f(1-2.3\times0.08)$; \ B $=f[1-0.85\times0.08\sin(2\pi\tfrac{x-1}{11})]$\\
+data $=f+\sqrt{0.05}\,\sigma z$: one draw of the $\rho=0.95$ case
+\column{.47\textwidth}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & $\rho=0$ & $\rho=0.95$\\
+\midrule
+A: $\chi^2$ (12 pts) & 64.1 \ (excl.\ $5.8\sigma$) & 11.5 \ ($p=0.49$)\\
+B: $\chi^2$ (12 pts) & 4.8 \ ($p=0.96$) & 96.2 \ (excl.\ $7.8\sigma$)\\
+\bottomrule
+\end{tabular}\\[1mm]
+Not a lucky draw: over many draws A is rescued ($p>0.05$) in 86\%, B is excluded $>5\sigma$ in 97.5\%.
+\end{columns}
+\src{Main slide 5. Toy example; numbers computed exactly (anim\_data.py).}
+\end{frame}
+
+\begin{frame}[label=bSrc]{Where correlations come from in heavy-ion data}
+\begin{columns}[T,onlytextwidth]
+\column{.5\textwidth}
+\textbf{Systematic uncertainties}
+\begin{itemize}
+  \item One source acts on many points: tracking efficiency, normalization, centrality determination, feed-down, PID.
+  \item Usually published as one total per point, not per source.
+\end{itemize}
+\textbf{Statistical uncertainties}
+\begin{itemize}
+  \item The same events enter several bins and observables ($dN/d\eta$, $\mean{\pt}$, $v_n$).
+  \item Centrality selection: neighbouring classes share the event-class definition.
+  \item Unfolding and corrections mix neighbouring bins.
+\end{itemize}
+\column{.47\textwidth}
+\callout[redH]{The useful split is \textbf{correlated vs.\ uncorrelated}, not systematic vs.\ statistical.}
+\medskip
+Typical published information:
+\begin{itemize}
+  \item a point, a statistical and a systematic error;
+  \item sometimes a normalization uncertainty quoted separately (fully correlated);
+  \item rarely a covariance matrix.
+\end{itemize}
+\end{columns}
+\src{Main slide 6.}
+\end{frame}
+
+\begin{frame}[label=bDec]{Correlated vs.\ uncorrelated part: the decomposition}
+\[
+\Sigma_{\rm tot}(i,j)=\Sigma_{\rm corr}(i,j)+\sigma^2_{{\rm unc},i}\,\delta_{ij},\qquad
+\sigma^2_{{\rm tot},i}=\Sigma_{\rm corr}(i,i)+\sigma^2_{{\rm unc},i},\qquad
+r\equiv\frac{\sigma_{\rm unc}}{\sigma_{\rm tot}}
+\]
+\begin{itemize}
+  \item $\sigma_{\rm tot}$ is published; we only split it. $r=1$: independent errors (standard); $r\to0$: fully correlated.
+  \item $r^2$ is the uncorrelated \emph{fraction of the variance}: $r=0.13\Rightarrow r^2=0.017$, so 98\% of the variance is correlated.
+  \item Statistical errors can be correlated; systematic errors can have an uncorrelated part (bin-by-bin fits, limited MC statistics).
+  \item \textbf{Assumption:} the correlated part is \emph{smooth} in the binning variable ($\pt$, centrality). An uncorrelated part is not.
+  \item The smooth physics trend and the correlated error both look like smooth curves: the method separates \emph{smooth} from \emph{scatter}, not truth from error.
+\end{itemize}
+\src{Main slide 7.}
+\end{frame}
+
+% ================================================================ B
+\begin{frame}[label=bGP]{Gaussian process with a noise term}
+Data $y_i$ at $x_i$ ($\pt$ or centrality), quoted total errors $\sigma_i$:
+\[
+y\sim\mathcal N\big(m(x),\;K_{\rm smooth}+r^2\,\mathrm{diag}(\sigma_i^2)\big),\qquad
+K_{\rm smooth}(x,x')=A^2e^{-(x-x')^2/2L^2}+K_{\rm trend}
+\]
+\begin{itemize}
+  \item A GP is a probability distribution over functions; $L$ sets the smoothness, $A$ the amplitude.
+  \item $K_{\rm trend}$: quadratic polynomial (prior on a slowly varying trend).
+  \item $K_{\rm smooth}$ absorbs the physics \emph{and} the correlated error; $r\sigma_i$ is the only noise.
+  \item ALICE fits: on $\ln y$ (relative errors become absolute), $x=\sqrt c$ for centrality, $L\ge0.15$, $r$ shared within an observable group (yields, $\mean{\pt}$, fluctuations, flows).
+  \item $(A,L)$ maximized for each $r$: a \textbf{profile} likelihood in $r$.
+\end{itemize}
+\src{Rasmussen \& Williams, Gaussian Processes for Machine Learning (MIT Press, 2006), ch.~2 and 5. Main slide 8.}
+\end{frame}
+
+\begin{frame}[label=bML]{Marginal likelihood: why the data fix $r$}
+\[
+-2\ln p(y\mid A,L,r)=\underbrace{y^TK^{-1}y}_{\text{data fit}}+\underbrace{\ln\det K}_{\text{complexity}}+n\ln2\pi,\qquad K=K_{\rm smooth}+r^2\,\mathrm{diag}(\sigma^2)
+\]
+\begin{columns}[T,onlytextwidth]
+\column{.48\textwidth}
+\textbf{$r$ too small}
+\begin{itemize}
+  \item The smooth curve must pass through every point; a smooth $K$ cannot: $y^TK^{-1}y$ explodes.
+\end{itemize}
+\textbf{$r$ too large}
+\begin{itemize}
+  \item The model expects scatter of size $r\sigma$ that is not there: $\ln\det K$ grows, nothing is gained in the fit term.
+\end{itemize}
+\column{.48\textwidth}
+\callout{The minimum sits where the expected scatter matches the observed point-to-point scatter. This is Occam's razor built into the GP marginal likelihood.}
+\smallskip
+Demo (main slide 9): 30 points, true $r=0.25$, $\hat r=0.29$ (68\%: 0.26--0.32).
+\end{columns}
+\src{Main slide 9.}
+\end{frame}
+
+\begin{frame}[label=bPD]{Sampling correlated pseudo-data}
+Given a mean $\mu$ and a covariance $\Sigma_{\rm tot}$:
+\[
+\Sigma_{\rm tot}=LL^T\ \text{(Cholesky)},\qquad y=\mu+Lz,\quad z_i\sim\mathcal N(0,1)\ \Rightarrow\ \langle(y-\mu)(y-\mu)^T\rangle=\Sigma_{\rm tot}
+\]
+Covariances for the proof of concept, $r=\sigma_{\rm unc}/\sigma_{\rm tot}$:
+\[
+\Sigma_{\rm tot}(i,j)=\sigma_i\sigma_j\big[(1-r^2)\rho_{ij}+r^2\delta_{ij}\big],\qquad
+\rho_{ij}=\begin{cases}1&\text{fully correlated}\\
+e^{-(p_i-p_j)^2/2\ell^2},\ \ell=2\ \text{GeV}&\text{long range}\\
+e^{-(p_i-p_j)^2/2\ell^2},\ \ell=0.3\ \text{GeV}&\text{short range}\end{cases}
+\]
+\begin{itemize}
+  \item 30 points in $\pt$, spectrum-like shape and errors; 150 pseudo-experiments per $(r,\rho)$.
+  \item The method is \textbf{not told} which $\rho_{ij}$ was used.
+\end{itemize}
+\src{Main slide 10.}
+\end{frame}
+
+\begin{frame}[label=bRec]{Proof of concept: numbers}
+\centering\fontsize{7.5}{9}\selectfont
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+true $r$ & 0.10 & 0.20 & 0.35 & 0.50 & 0.70 & 0.85 & 1.00\\
+\midrule
+fully correlated & 0.11\,[.09,.12] & 0.21\,[.17,.24] & 0.37\,[.30,.42] & 0.51\,[.43,.59] & 0.70\,[.61,.81] & 0.85\,[.72,1.02] & 1.02\,[.88,1.17]\\
+long range ($\ell=2$) & 0.11\,[.09,.12] & 0.21\,[.17,.24] & 0.36\,[.31,.43] & 0.51\,[.44,.60] & 0.71\,[.61,.82] & 0.86\,[.72,.98] & 1.03\,[.88,1.16]\\
+short range ($\ell=0.3$) & 0.11\,[.09,.15] & 0.23\,[.18,.31] & 0.39\,[.32,.51] & 0.54\,[.45,.66] & 0.74\,[.61,.86] & 0.86\,[.73,1.01] & 0.99\,[.86,1.14]\\
+\bottomrule
+\end{tabular}\\[1mm]
+{\color{mute}median [68\% range] of the inferred $r$ over 150 pseudo-experiments}
+\raggedright\small
+\begin{columns}[T,onlytextwidth]
+\column{.55\textwidth}
+\begin{itemize}
+  \item Unbiased for fully correlated and long-range cases.
+  \item Short range ($\ell$ comparable to a few bins): slight \textbf{upward} bias, part of the correlated error looks like scatter. So $r$ is conservative: correlation is, if anything, underestimated.
+  \item Precision from one 30-point set: $\pm0.02$ at small $r$, $\pm0.15$ near $r=1$.
+\end{itemize}
+\column{.42\textwidth}
+\centering\includegraphics[width=.92\linewidth]{toy_recovery.pdf}
+\end{columns}
+\src{\wip.}
+\end{frame}
+
+\begin{frame}[label=bId]{What the data can and cannot tell us}
+\begin{columns}[T,onlytextwidth]
+\column{.48\textwidth}
+\callout[greenC]{\textbf{Constrained by one data set}
+\begin{itemize}
+  \item the uncorrelated fraction $r$ (bounded by the point-to-point scatter);
+  \item short-range correlation between neighbouring bins, partly.
+\end{itemize}}
+\callout[redH]{\textbf{Not constrained}
+\begin{itemize}
+  \item the \emph{shape} of the correlated part: a coherent shift or tilt looks like a different physics trend;
+  \item correlations \emph{between observables}.
+\end{itemize}}
+\column{.48\textwidth}
+\textbf{Extra handles}
+\begin{itemize}
+  \item published uncertainties of \textbf{ratios} (species, energies, harmonics):
+  \[\frac{\sigma_R^2}{R^2}=\frac{\sigma_1^2}{y_1^2}+\frac{\sigma_2^2}{y_2^2}-2\rho\frac{\sigma_1\sigma_2}{y_1y_2}\ \Rightarrow\ \rho\]
+  \item the same observable from different experiments;
+  \item systematics listed by source (HEPData);
+  \item propagation from raw spectra (scaled-spectra study).
+\end{itemize}
+So the shape and cross-observable parts enter as \textbf{varied assumptions} (runs D).
+\end{columns}
+\end{frame}
+
+% ================================================================ C
+\begin{frame}[label=bData]{Data set: ALICE Pb--Pb $\snn=2.76$ TeV (110 points)}
+\centering\fontsize{7.5}{9}\selectfont
+\begin{tabular}{@{}llcll@{}}
+\toprule
+group & observable & points & centrality & reference\\
+\midrule
+yields & $dN_{\rm ch}/d\eta$ & 8 & 0--70\% & ALICE, PRL 106, 032301 (2011) [arXiv:1012.1657]\\
+ & $dE_T/d\eta$ & 22 & 0--70\% & ALICE, PRC 94, 034903 (2016) [arXiv:1603.04775]\\
+ & $dN/dy$ of $\pi$, $K$, $p$ & $3\times8$ & 0--70\% & ALICE, PRC 88, 044910 (2013) [arXiv:1303.0737]\\
+$\mean{\pt}$ & $\mean{\pt}$ of $\pi$, $K$, $p$ & $3\times8$ & 0--70\% & ALICE, PRC 88, 044910 (2013)\\
+fluct. & $\delta\pt/\mean{\pt}$ & 12 & 0--60\% & ALICE, EPJC 74, 3077 (2014) [arXiv:1407.5530]\\
+flows & $v_2\{2\}$ & 8 & 0--70\% & ALICE, PRL 107, 032301 (2011) [arXiv:1105.3865]\\
+ & $v_3\{2\}$, $v_4\{2\}$ & $2\times6$ & 0--50\% & ALICE, PRL 107, 032301 (2011)\\
+\bottomrule
+\end{tabular}\\[2mm]
+\raggedright\small
+\begin{itemize}
+  \item The selection and binning of the JETSCAPE analysis, as distributed with the JETSCAPE Summer School 2021 materials.
+  \item Only a total uncertainty per point is used (statistical and systematic added in quadrature).
+  \item $r$ is shared within the four groups.
+\end{itemize}
+\src{JETSCAPE, PRC 103, 054904 (2021), Sec.~VII.}
+\end{frame}
+
+\begin{frame}[label=bR]{Inferring $r$ from the ALICE data, and its closure test}
+\centering\includegraphics[width=.9\linewidth,height=3.6cm,keepaspectratio]{r_profiles_closure.pdf}\\[1mm]
+\raggedright\small
+\begin{itemize}
+  \item 95\% intervals: yields 0.13 [0.11, 0.18], $\mean{\pt}$ 0.03 [0.02, 0.06], fluct.\ 0.06 [0.03, 0.11], flows 0.10 [0.03, 0.43].
+  \item Points scatter by 1--12\% of their error bars: $\ge97\%$ of the variance is correlated.
+  \item Closure: pseudo-data with the same bins and errors and a known $r$; the inferred values separate the cases.
+  \item Robust against the variable and the minimum length, except flows: vs.\ $c$ (not $\sqrt c$) the steep rise of $v_2$ at 0--10\% is read as noise ($r\approx0.7$). This is why $r$ is an \textbf{upper} estimate.
+\end{itemize}
+\src{\wip. Main slide 11.}
+\end{frame}
+
+\begin{frame}[label=bRes]{All observables around a smooth fit}
+\centering\includegraphics[width=.84\linewidth,height=6.1cm,keepaspectratio]{data_residuals.pdf}
+\src{Data: ALICE (refs.\ on the data-set slide). Grey: quoted total uncertainty; points: data minus GP mean. \wip.}
+\end{frame}
+
+\begin{frame}[label=bSet]{Bayesian setup and runs}
+\begin{columns}[T,onlytextwidth]
+\column{.54\textwidth}
+\begin{itemize}
+  \item \textbf{Model:} JETSCAPE multistage (T$_{\rm R}$ENTo + free streaming + viscous hydro + particlization + hadronic afterburner), 17 parameters, Grad viscous correction.
+  \item \textbf{Data:} 110 ALICE points, total uncertainty only.
+  \item \textbf{Emulator:} PCA, 10 components, one GP each (Summer School 2021 emulators); \textbf{PCA truncation error added} (0.3--1.5$\,\sigma_{\rm exp}$).
+  \item \textbf{Sampling:} \texttt{emcee}, 68 walkers, stretch + differential-evolution + snooker moves, 4000 burn-in + 16\,000 steps.
+  \item Only $\Sexp$ changes between runs.
+\end{itemize}
+\column{.43\textwidth}
+\fontsize{7.5}{9}\selectfont
+\begin{tabular}{@{}ll@{}}
+\toprule
+run & $\Sexp$\\
+\midrule
+A & diagonal (standard)\\
+B & JETSCAPE App.~D ansatz\\
+C$_{\rm cs}$ & compound symmetry, $\rho=0.5$\\
+C$_{\rm rbf}$ & RBF $\ell=0.5$, $r=0$\\
+\midrule
+D$_{\rm rbf}$ & \textbf{measured $r$}, RBF $\ell=0.5$\\
+D$_{\rm full}$ & measured $r$, fully correlated\\
+D$^{\times0.8}$ & + 0.8 between obs.\ in a group\\
+D$^{\ell=0.25}$ & measured $r$, $\ell=0.25$\\
+\bottomrule
+\end{tabular}\\[1mm]
+{\color{mute}C: assumed; D: measured $r$, shape varied.}
+\end{columns}
+\src{JETSCAPE, PRC 103, 054904 (2021) and PRL 126, 242301 (2021); JETSCAPE Summer School 2021; Foreman-Mackey et al., PASP 125, 306 (2013).}
+\end{frame}
+
+\begin{frame}[label=bMod]{Correlation models}
+$\Sexp_{ij}=\sigma_i\sigma_j\big[(1-r^2)\,\rho_{ij}+r^2\delta_{ij}\big]$, \ $c$ = centrality fraction:
+\begin{columns}[T,onlytextwidth]
+\column{.5\textwidth}
+\begin{itemize}
+  \item \textbf{Compound symmetry:} $\rho_{ij}=\rho$ for $i\ne j$.
+  \item \textbf{RBF:} $\rho_{ij}=\exp[-(c_i-c_j)^2/\ell^2]$.
+  \item \textbf{Fully correlated:} $\rho_{ij}=1$ (normalization-like).
+  \item \textbf{Between observables:} factor $\rho_0$ within a group, 0 between groups.
+  \item \textbf{JETSCAPE App.~D:} RBF in the \emph{bin index}, $\ell=0.5$, 0.8 within a group, $r=0$ effectively (no separate uncorrelated part).
+\end{itemize}
+\column{.47\textwidth}
+\centering
+\begin{tikzpicture}[x=.62cm,y=.62cm,font=\scriptsize]
+\foreach \i in {0,1,2,3}{\foreach \j in {0,1,2,3}{
+  \ifnum\i=\j \fill[blueC!45] (\i,-\j) rectangle ++(1,-1);
+  \else \fill[black!7] (\i,-\j) rectangle ++(1,-1); \node[text=black!40] at (\i+.5,-\j-.5) {0};\fi}}
+\foreach \k in {0,1,2,3}{\fill[blueC!90] (\k,-\k) rectangle ++(.5,-.5);\fill[blueC!90] (\k+.5,-\k-.5) rectangle ++(.5,-.5);}
+\draw[white,very thick] (0,0) grid (4,-4);
+\node[above] at (.5,0) {yields};\node[above] at (1.5,0) {$\mean{\pt}$};\node[above] at (2.5,0) {fl.};\node[above] at (3.5,0) {$v_n$};
+\end{tikzpicture}\\[1mm]
+{\fontsize{7}{8}\selectfont dark: same observable, $\rho(\Delta c)$;\\ light: same group, $\rho_0\,\rho(\Delta c)$; grey: 0}
+\end{columns}
+\medskip
+\callout[redH]{The data fix $r$; $\ell$, the shape and $\rho_0$ are \textbf{varied} (runs D$_{\rm rbf}$, D$_{\rm full}$, D$^{\ell=0.25}$, D$^{\times0.8}$).}
+\end{frame}
+
+\begin{frame}[label=bMat]{Correlation matrices used (110 points)}
+\centering\includegraphics[width=\linewidth,height=4.2cm,keepaspectratio]{corr_matrices.pdf}\\[2mm]
+\raggedright\small
+\begin{itemize}
+  \item Ordered by observable (white lines) and group (black lines).
+  \item The striped cross-blocks of the JETSCAPE ansatz come from correlating bins of \emph{differently binned} observables by their index, not by their centrality.
+  \item With the measured $r$, the diagonal keeps a small uncorrelated part ($r^2=0.1$--2\% of the variance).
+\end{itemize}
+\end{frame}
+
+\begin{frame}[label=bRuns]{All runs: fit quality, shifts, widths}
+\centering\fontsize{7.5}{9}\selectfont
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+run & $\chi^2/110$ & largest shift & width of $T_{\rm sw}$ & \multicolumn{3}{c}{$\eta/s$ 90\% band width at $T$ (GeV)}\\
+ & & ($\sigma$, parameter) & / standard & 0.15 & 0.25 & 0.30\\
+\midrule
+A standard & 0.74 & --- & 1.00 & 0.137 & 0.174 & 0.260\\
+B JETSCAPE ansatz & 2.36 & $+1.4$, $T_{\rm sw}$ & 1.39 & 0.148 & 0.174 & 0.266\\
+C$_{\rm cs}$ ($\rho=0.5$) & 0.39 & $+0.8$, $T_{\rm sw}$ & 1.45 & 0.133 & 0.161 & 0.241\\
+C$_{\rm rbf}$ ($r=0$) & 4.15 & $+4.1$, $T_{\rm sw}$ & 1.60 & 0.145 & 0.193 & 0.262\\
+\midrule
+\textbf{D$_{\rm rbf}$} & \textbf{0.69} & $\mathbf{+1.4}$, $\mathbf{T_{\rm sw}}$ & \textbf{1.59} & 0.146 & 0.164 & 0.251\\
+D$_{\rm full}$ & 1.76 & $+1.3$, $N$ & 1.00 & 0.135 & 0.147 & 0.193\\
+D$^{\times0.8}$ & 1.33 & $+1.0$, $T_{\rm sw}$ & 1.23 & 0.143 & 0.167 & 0.254\\
+D$^{\ell=0.25}$ & 0.54 & $+1.1$, $T_{\rm sw}$ & 1.52 & 0.143 & 0.168 & 0.253\\
+\bottomrule
+\end{tabular}\\[2mm]
+\raggedright\small
+\begin{itemize}
+  \item $\chi^2/110$: posterior median, each run with its own total covariance. A check of consistency, not a ranking.
+  \item Shift: change of the posterior median in units of the standard (run A) posterior width.
+  \item $r=0$ (C$_{\rm rbf}$): largest shift, but $\chi^2/110=4.2$: no room for the observed scatter, the model cannot follow the data shape that precisely.
+\end{itemize}
+\src{\wip.}
+\end{frame}
+
+\begin{frame}[label=bPar]{All parameters}
+\centering\includegraphics[width=.8\linewidth,height=6.3cm,keepaspectratio]{posterior_shift_cs_rbf.pdf}
+\src{Shift of each posterior median in units of the standard posterior width. \wip.}
+\end{frame}
+
+\begin{frame}[label=bVisc]{Shear and bulk viscosity, all runs}
+\centering
+\includegraphics[width=.74\linewidth,height=2.9cm,keepaspectratio]{eta_s_posterior_runs.pdf}\\
+\includegraphics[width=.74\linewidth,height=2.9cm,keepaspectratio]{zeta_s_posterior_runs.pdf}
+\src{90\% credible bands. $\eta/s$: band width changes by at most 7\% for the measured-$r$ runs. \wip.}
+\end{frame}
+
+\begin{frame}[label=bCorner]{Posterior: standard vs.\ measured correlations}
+\centering\includegraphics[height=6.4cm]{corner_diag_vs_corr.pdf}
+\src{Selected parameters; black: run A (no correlations), red: run D$_{\rm rbf}$ (measured $r$). \wip.}
+\end{frame}
+
+\begin{frame}[label=bChk]{Numerical checks}
+\begin{itemize}
+  \item \textbf{Emulator:} our vectorized re-implementation reproduces the scikit-learn GP predictions to $10^{-13}$.
+  \item \textbf{PCA truncation error:} missing in the Summer School notebook. Adding it alone moves $a_{\eta,\rm high}$ by $0.8\sigma$; it is included in \emph{all} runs, so it does not enter the comparisons.
+  \item \textbf{Sampler:} differential-evolution moves alone gave posteriors 10--20\% too narrow. Mixed moves reproduce the reference Summer School posterior widths to $\sim5\%$; two seeds agree to $<0.07\sigma$.
+  \item \textbf{Monte Carlo error} of a posterior median: $\approx0.03\sigma$, much smaller than the shifts discussed.
+  \item \textbf{Reweighting} the standard chain to other covariances works only for weak correlations; for the JETSCAPE ansatz only 81 of 8000 samples survive. All results use full MCMC runs.
+\end{itemize}
+\end{frame}
+
+\begin{frame}[label=bTsw]{Why is $T_{\rm sw}$ the sensitive parameter?}
+\begin{itemize}
+  \item $T_{\rm sw}$ (particlization temperature) is constrained mainly by the \textbf{hadron chemistry} and \textbf{momenta}: the $p/\pi$, $K/\pi$ yields and the $\mean{\pt}$ of each species.
+  \item These are exactly the groups with the smallest $r$ (yields 0.13, $\mean{\pt}$ 0.03): almost all of their uncertainty is correlated.
+  \item With independent errors, a common offset of all centralities is counted as many independent deviations: the level of the yields pins $T_{\rm sw}$ tightly.
+  \item With the measured correlations, a common offset is cheap, the \emph{centrality dependence} is expensive: the constraint from the level relaxes, $T_{\rm sw}$ widens (up to 60\%) and moves ($+1.0$ to $+1.4\sigma$).
+  \item $\eta/s$ is constrained by the \emph{shape} of the flow harmonics vs.\ centrality, which correlations do not loosen: robust.
+\end{itemize}
+\callout[orangeC]{This reading is our interpretation; a detailed attribution (removing one observable group at a time) is in progress.}
+\end{frame}
+
+\begin{frame}[label=bJS]{Relation to JETSCAPE Appendix D}
+\begin{columns}[T,onlytextwidth]
+\column{.5\textwidth}
+\textbf{JETSCAPE (PRC 103, 054904, App.~D)}
+\begin{itemize}
+  \item Tested an assumed correlation (RBF in bin index, $\ell=0.5$, 0.8 within a group), RHIC + LHC data.
+  \item Found a broader $\eta/s$ at high $T$ (their Fig.~23).
+  \item No way to check the assumption against the data.
+\end{itemize}
+\column{.47\textwidth}
+\textbf{Here (Pb--Pb 2.76 TeV only)}
+\begin{itemize}
+  \item Their ansatz (run B): $T_{\rm sw}$ $+1.4\sigma$, $\eta/s$ width almost unchanged, $\chi^2/110=2.36$.
+  \item The ansatz leaves no uncorrelated part and correlates bins by index: worse fit.
+  \item We \textbf{measure} the uncorrelated part and keep the shape as a varied assumption.
+\end{itemize}
+\end{columns}
+\medskip
+\callout{Single-system data constrain $\eta/s$ through the flow shapes; the multi-system broadening they found is not tested here (next step: add RHIC and 5.02 TeV).}
+\src{JETSCAPE, PRC 103, 054904 (2021).}
+\end{frame}
+
+% ================================================================ D
+\begin{frame}[label=bSS]{Scaled spectra: all alternative covariances}
+\centering\fontsize{7}{8.5}\selectfont
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & $\sigma/\sigma_{\rm orig}$ & $\chi^2_{\rm ML}$ & $-2\Delta\ln L$ & median $w$ & 90\% interval & $P(w_{\rm sp}\ge w_{\rm int})$\\
+ & & (287 pts) & at $w=1$ & (fm) & (fm) & \\
+\midrule
+\emph{integrated observables} & --- & --- & --- & 1.00 & [0.81, 1.17] & ---\\
+\midrule
+\textbf{original, diagonal} & \textbf{1.00} & \textbf{26} & \textbf{8.1} & \textbf{0.54} & \textbf{[0.50, 0.66]} & \textbf{0.0013}\\
+\midrule
+(a) original budget, corr.\ modes & 1.06 & 43 & 10.0 & 0.53 & [0.50, 0.64] & 0.0010\\
+(b) uncorrelated, $\rho_c=0$ & 0.72 & 450 & 9.2 & 0.54 & [0.50, 0.65] & 0.0014\\
+(c) smooth, $\ell=1$, $\rho_c=0$ & 0.51 & 126 & 8.1 & 0.53 & [0.50, 0.65] & 0.0014\\
+(d) smooth, $\ell=1$, $\rho_c=1$ & 0.51 & 837 & 16.8 & 0.52 & [0.50, 0.60] & 0.0005\\
+(e) smooth, $\ell=0.3$, $\rho_c=1$ & 0.64 & 760 & 23.1 & 0.52 & [0.50, 0.60] & 0.0004\\
+(f) coherent, $\rho_c=1$ & 0.48 & 994 & 20.1 & 0.52 & [0.50, 0.60] & 0.0005\\
+(g) norm.\ + tilt, $\rho_c=0$ & 0.54 & 190 & 12.1 & 0.52 & [0.50, 0.61] & 0.0006\\
+(h) norm.\ + tilt, $\rho_c=1$ & 0.60 & 664 & 22.2 & 0.52 & [0.50, 0.59] & 0.0004\\
+\bottomrule
+\end{tabular}\\[1.5mm]
+\raggedright\small
+\begin{itemize}
+  \item $\rho_c$: correlation of the correlated part between centrality classes. Posteriors are bounded below by the prior edge $w=0.5$ fm.
+  \item With the original errors $\chi^2_{\rm ML}/287=0.09$: a sign that they are inflated.
+  \item Caveats: emulator unchanged (used in extrapolation); one chain per alternative.
+\end{itemize}
+\src{Scaled spectra: Domingues et al., arXiv:2602.22490. Data: ALICE, PRC 88, 044910 (2013). Correlated-error study: \wip.}
+\end{frame}
+
+\begin{frame}[label=bProp]{Propagating uncertainties to the scaled spectra}
+With $U(x_T)=(\mean{\pt}/N)\,dN/d\pt$ on a fixed $x_T=\pt/\mean{\pt}$ grid, to linear order:
+\[
+\delta U_i=U_i\frac{\delta y_i}{y_i}-U_i\frac{\delta N}{N}+\big(U_i+x_iU_i'\big)\frac{\delta\mean{\pt}}{\mean{\pt}},
+\]
+where $\delta N$ and $\delta\mean{\pt}$ follow from the same fluctuations $\delta y_j$ of the measured spectrum, plus the low-$\pt$ extrapolation uncertainty.
+\begin{itemize}
+  \item A common normalization change cancels in $U$, apart from the extrapolated part of the yield.
+  \item The last term is the horizontal shift of the points when $\mean{\pt}$ changes.
+  \item Result: correlated errors 50--70\% of the original size; the tension is equal or stronger in all 8 variants.
+  \item A non-linear Monte Carlo agrees with the linear propagation to 1--3\%.
+\end{itemize}
+\src{Main slide 13. \wip.}
+\end{frame}
+
+% ================================================================ E
+\begin{frame}[label=qSmooth]{Q: What if the physics is not smooth?}
+\Q{Resonances, detector boundaries, a steep rise in central collisions\dots}
+\begin{itemize}
+  \item Real structure on the scale of a few bins is \emph{read as noise} by the GP. It \textbf{raises} $r$: the correlated fraction is then \textbf{underestimated}. The estimate is conservative.
+  \item Checks: residual pulls; choice of variable; minimum length $L$.
+  \item Example: flows vs.\ $c$ give $r\approx0.7$ because $v_2$ rises steeply at 0--10\%; vs.\ $\sqrt c$ the rise is smooth and $r\approx0.10$.
+  \item What would break it: a correlated error that is \emph{not} smooth (e.g.\ a sharp change of method between two bins). That would look like uncorrelated scatter: again $r$ is an upper bound.
+  \item For the heavy-ion bulk observables used here (centrality dependence of yields, $\mean{\pt}$, flow) smoothness is a safe assumption.
+\end{itemize}
+\end{frame}
+
+\begin{frame}[label=qCross]{Q: Correlations between observables? The full shape?}
+\Q{$v_2$ vs.\ $v_3$, $\pi$ vs.\ $p$ yields, yields vs.\ $\mean{\pt}$\dots}
+\begin{itemize}
+  \item Not identifiable one observable at a time: a coherent shift of one observable looks like physics. Same for the long-range shape of the correlated part.
+  \item What we do: treat them as \textbf{varied assumptions}. 0 vs.\ 0.8 within a group (D$^{\times0.8}$), RBF vs.\ fully correlated, $\ell=0.5$ vs.\ 0.25.
+  \item Result: $T_{\rm sw}$ $+1.0$ to $+1.4\sigma$ for every variation except fully correlated (where $N$ moves instead).
+  \item The cross-observable part is the \textbf{main open input}. Handles: uncertainties of published ratios ($K/\pi$, $v_3/v_2$), joint analyses with shared events, or experiments publishing them.
+  \item In the future: put a prior on $\ell$ and $\rho_0$ and marginalize them in the MCMC.
+\end{itemize}
+\end{frame}
+
+\begin{frame}[label=qAsk]{Q: Why not just ask the experiments?}
+\begin{itemize}
+  \item We do: it is the request on our last slide. New measurements increasingly provide covariances or uncertainties split by source on HEPData.
+  \item But most data used in current global analyses were published without them, and reconstructing them needs every systematic source and the event overlap between observables.
+  \item Our method uses only what is published, so it applies to all existing data.
+  \item Even with experimental input, a data-driven check of the uncorrelated part is useful: it tests the published uncertainty model.
+\end{itemize}
+\medskip
+\callout[redH]{What would help most: per-source systematic uncertainties with their correlation type (fully correlated, point-to-point), and the statistical correlation between centralities and observables.}
+\end{frame}
+
+\begin{frame}[label=qInfl]{Q: What if the error bars themselves are wrong?}
+\Q{Could inflated error bars mimic correlation?}
+\begin{itemize}
+  \item Yes. The method assumes the \textbf{total} error bar is right and only splits it. Points that scatter little can mean ``correlated'' \emph{or} ``overestimated''.
+  \item These two cases differ in the fit: with overestimated errors, $\chi^2$ per point stays $\ll1$ for \emph{any} model; with correlated errors, $\chi^2$ with the full covariance is $\approx1$ per point.
+  \item ALICE runs: $\chi^2/110=0.69$ with the measured $r$ (D$_{\rm rbf}$), consistent. Scaled spectra: $\chi^2/287=0.09$ with the original errors, a flag of inflated errors.
+  \item A full treatment: errors on the errors (uncertain scale of $\sigma$), e.g.\ the gamma-variance model.
+\end{itemize}
+\src{G. Cowan, Eur.\ Phys.\ J.\ C 79, 133 (2019).}
+\end{frame}
+
+\begin{frame}[label=qDisc]{Q: Model discrepancy vs.\ correlated experimental errors?}
+\begin{itemize}
+  \item In the likelihood both are a covariance added to $\Sigma$: a smooth, correlated mismatch between model and data.
+  \item A correlated experimental error and a smooth model deficiency look alike: they can partly compensate each other.
+  \item C$_{\rm rbf}$ ($r=0$, $\chi^2/110=4.2$): the model cannot follow the data shape at the precision implied when all scatter is removed. A model-discrepancy term would absorb part of this.
+  \item Next step: add a separate model-discrepancy term (GP in centrality, Kennedy--O'Hagan type) and check that $T_{\rm sw}$ and $\eta/s$ conclusions survive.
+\end{itemize}
+\src{M. C. Kennedy, A. O'Hagan, J.\ R.\ Stat.\ Soc.\ B 63, 425 (2001).}
+\end{frame}
+
+\begin{frame}[label=qNext]{Q: Marginalizing $r$, coverage, next steps}
+\begin{columns}[T,onlytextwidth]
+\column{.5\textwidth}
+\textbf{Current simplifications}
+\begin{itemize}
+  \item $r$ fixed at its best value (profile likelihood), not marginalized. Its uncertainty (e.g.\ flows 0.03--0.43) is not propagated.
+  \item Shape, $\ell$ and $\rho_0$ varied by hand.
+  \item Single system (Pb--Pb 2.76 TeV), public Summer School emulator.
+  \item Coverage of the parameter intervals not yet tested.
+\end{itemize}
+\column{.47\textwidth}
+\textbf{Next steps}
+\begin{itemize}
+  \item $r$, $\ell$, $\rho_0$ as nuisance parameters with priors, sampled with $\boldsymbol\theta$.
+  \item Coverage test: closure with model pseudo-data drawn from a known covariance.
+  \item Ratios and multi-experiment data for the cross-observable part.
+  \item Multi-system data (RHIC, 5.02 TeV).
+  \item Model discrepancy term.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}[label=bPSD]{Is the covariance always valid (positive semi-definite)?}
+The ansatz is a product of valid kernels:
+\[
+\rho_{(a,i),(b,j)}=\underbrace{R_{ab}}_{\text{observables}}\ \underbrace{\exp\!\Big[-\frac{(c_i-c_j)^2}{\ell^2}\Big]}_{\text{centrality}},\qquad
+R_{ab}=\begin{cases}1&a=b\\\rho_0&a\ne b,\ \text{same group}\\0&\text{different groups}\end{cases}
+\]
+\begin{itemize}
+  \item The squared-exponential kernel is positive semi-definite for any $\ell>0$.
+  \item $R$ is block diagonal with eigenvalues $1-\rho_0$ and $1+(m-1)\rho_0$: positive for $0\le\rho_0<1$.
+  \item Their elementwise product is positive semi-definite (Schur product theorem); adding $r^2\mathrm{diag}(\sigma^2)$ makes it positive definite.
+  \item Large $\ell$ makes $\Sexp$ nearly singular; the uncorrelated part and $\Semu$ regularize it.
+  \item The JETSCAPE ansatz in bin \emph{index} is also PSD, but correlates different centralities of differently binned observables.
+\end{itemize}
+\end{frame}
+
+\begin{frame}[label=bRefs]{References}
+\fontsize{7.4}{9}\selectfont
+\textbf{Data (ALICE, Pb--Pb $\snn=2.76$ TeV)}\\
+ALICE, $dN_{\rm ch}/d\eta$: Phys.\ Rev.\ Lett.\ 106, 032301 (2011), arXiv:1012.1657\\
+ALICE, $dE_T/d\eta$: Phys.\ Rev.\ C 94, 034903 (2016), arXiv:1603.04775\\
+ALICE, $\pi$, $K$, $p$ spectra, yields and $\mean{\pt}$: Phys.\ Rev.\ C 88, 044910 (2013), arXiv:1303.0737\\
+ALICE, $\mean{\pt}$ fluctuations: Eur.\ Phys.\ J.\ C 74, 3077 (2014), arXiv:1407.5530\\
+ALICE, higher-harmonic flow $v_n\{2\}$: Phys.\ Rev.\ Lett.\ 107, 032301 (2011), arXiv:1105.3865\\[1.5mm]
+\textbf{Model, Bayesian analyses}\\
+JETSCAPE, Phys.\ Rev.\ C 103, 054904 (2021), arXiv:2011.01430; Phys.\ Rev.\ Lett.\ 126, 242301 (2021), arXiv:2010.03928\\
+JETSCAPE Summer School 2021: public emulators, design and data\\
+J. E. Bernhard, J. S. Moreland, S. A. Bass, Nature Phys.\ 15, 1113 (2019)\\[1.5mm]
+\textbf{Statistics}\\
+C. E. Rasmussen, C. K. I. Williams, \emph{Gaussian Processes for Machine Learning} (MIT Press, 2006)\\
+D. Foreman-Mackey et al., \texttt{emcee}, Publ.\ Astron.\ Soc.\ Pac.\ 125, 306 (2013)\\
+M. C. Kennedy, A. O'Hagan, J.\ R.\ Stat.\ Soc.\ B 63, 425 (2001)\\
+G. Cowan, Eur.\ Phys.\ J.\ C 79, 133 (2019)\\[1.5mm]
+\textbf{Our work}\\
+T. S. Domingues et al., scaled spectra, arXiv:2602.22490\\
+Inference of correlations and their effect on the QGP analysis: \wip
+\end{frame}
+
+\end{document}
