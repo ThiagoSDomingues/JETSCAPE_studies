@@ -1,0 +1,11 @@
+# Pb-Pb 2.76 TeV, ALICE, PRL 106 (2011) 032301, arXiv:1012.1657
+# err = total published uncertainty (stat+sys combined)
+cent_low,cent_high,cent_mid,value,err
+0,5,2.5,1601,60
+5,10,7.5,1294,49
+10,20,15,966,37
+20,30,25,649,23
+30,40,35,426,15
+40,50,45,261,9
+50,60,55,149,6
+60,70,65,76,4
