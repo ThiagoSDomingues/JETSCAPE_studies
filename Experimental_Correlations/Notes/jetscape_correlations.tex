@@ -1,0 +1,429 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{adjustbox}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+\graphicspath{{../ana/figs/}}
+\newcommand{\rhat}{\hat r}
+\newcommand{\Semu}{\Sigma_{\rm emu}}
+\newcommand{\Sexp}{\Sigma_{\rm exp}}
+
+\title{\textbf{Correlated experimental uncertainties in the JETSCAPE calibration}\\[1mm]
+\large Database audit, GP-inferred uncorrelated fractions, effect on $\eta/s$ and $\zeta/s$,\\ and emulator versus experimental uncertainty}
+\author{Working notes --- T.~S.~Domingues}
+\date{2 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+We revisit the Pb--Pb 2.76~TeV + Au--Au 200~GeV calibration of JETSCAPE (arXiv:2011.01430,
+Grad $\delta f$) using the public repositories \texttt{derekeverett/HIC\_experimental\_data} and
+\texttt{derekeverett/js-sims-bayes}. (i) We check the hand-made experimental database against the
+original papers. Every value we could check matches, but we find several inconsistencies in
+how errors were combined and some omitted uncertainties. (ii) We apply the Gaussian-process (GP) method of the
+companion note to each of the 18 observable groups. Except for Pb--Pb $v_4\{2\}$ and Au--Au
+$v_3\{2\}$, the points scatter by only 2--20\% of their error bars, so most of the published
+uncertainty behaves as correlated. (iii) We retrain the emulator, rerun the MCMC with five
+experimental covariances, and compare the $\eta/s$ and $\zeta/s$ posteriors. (iv) We quantify
+which uncertainty dominates. In the posterior region the emulator uncertainty is 25--100\% of the experimental one for yields
+and $\langle p_T\rangle$, but 1.5--2.8 times larger for $v_n\{2\}$ and $\delta p_T/\langle p_T\rangle$. A
+linearized analysis shows that the emulator does mask the correlation effects. With a perfect
+emulator, fully correlated errors would shrink $\sigma(\eta/s)$ by up to a factor of 2.3, but with the
+actual emulator every choice of covariance gives widths within 10\% of each other. Even so, correlations shift the full
+MCMC posterior by up to $0.85\sigma$ for $\eta/s$ and $1.5\sigma$ for $\zeta/s$, and the data strongly prefer a
+correlated covariance ($\Delta\ln L_{\max}\approx+96$ in Pb--Pb). Rerunning with the emulator variance switched off shows
+1--3$\sigma$ shifts. With fully correlated errors the fit then fails ($\chi^2=1554/110$): the shape freedom left by the
+correlations is smaller than the emulator (and probably the model) accuracy, so exploiting correlated errors requires a
+model-discrepancy term.
+\end{abstract}
+
+\tableofcontents
+
+%======================================================================
+\section{Setup}\label{sec:setup}
+
+We reproduce the Grad-$\delta f$ calibration of Ref.~[JETSCAPE, PRC 103, 054904] with
+standalone code rather than the original pipeline. The repository's Python~2-era modules
+depend on paths and settings files we do not need.
+
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+\item \textbf{Model data.} Main 500-point designs for Pb--Pb 2.76~TeV and Au--Au 200~GeV
+  (\texttt{model\_calculations/production\_500pts\_*/Obs/main.dat}). Like the original analysis, we drop the
+  design points flagged as failed or unfinished (\texttt{delete\_design\_pts\_set}), leaving 485 points.
+\item \textbf{Observables} (same as the paper). Pb--Pb: $dN_{\rm ch}/d\eta$, $dE_T/d\eta$,
+  $dN/dy$ and $\langle p_T\rangle$ of $\pi,K,p$, $\delta p_T/\langle p_T\rangle$, and $v_{2,3,4}\{2\}$ (110 numbers).
+  Au--Au: $dN/dy$ and $\langle p_T\rangle$ of $\pi,K$, and $v_{2,3}\{2\}$ (36 numbers).
+\item \textbf{Emulator} (as in \texttt{src/emulator.py}). We standardize the outputs, apply whitened PCA with
+  10 (Pb--Pb) and 6 (Au--Au) components, which keep 98.7\% and 98.9\% of the variance, and fit one GP per component with kernel
+  $C\cdot{\rm RBF}_{\rm ARD}+{\rm White}$. The inputs are the transformed parameters: $\eta/s$ and $\zeta/s$ evaluated on a
+  temperature grid. The predictive covariance includes the PCA truncation error.
+  On 100 held-out validation points the relative emulator error is 4--10\%. The standardized residuals
+  have standard deviation 1.3--1.65, so the emulator is somewhat overconfident.
+\item \textbf{Likelihood.} For each system,
+  $\ln L=-\tfrac12\,\Delta y^{\mathsf T}(\Semu(\theta)+\sigma_M^2\text{-term}+\Sexp)^{-1}\Delta y-\tfrac12\ln\det(\cdots)$.
+  The priors are flat over the design ranges, and $\sigma_M$ has the paper's $\sigma^2 e^{-\sigma/0.001}$ prior.
+  This gives 19 parameters: two normalizations, 15 shared parameters and $\sigma_M$.
+\item \textbf{Sampler.} \texttt{emcee} with differential-evolution moves, 192 walkers, 1500 burn-in steps and
+  2500 production steps. The acceptance fraction is 0.05--0.06 and the autocorrelation time is $\tau\approx150$--190 steps,
+  so each chain holds roughly $2500\times192/170\approx2800$ independent samples. Medians are
+  stable to $\lesssim0.1\sigma$, but the 5\% and 95\% quantiles are noisier ($\sim$10\% in width).
+\end{itemize}
+With a diagonal covariance (the published error bars) we obtain $\eta/s=0.15,\,0.13,\,0.11,\,0.09$ at
+$T=0.15,\,0.20,\,0.25,\,0.30$~GeV and a bulk peak of $\zeta/s\simeq0.12$ near $T\simeq0.15$~GeV, in line with
+the Grad results of the paper.
+
+%======================================================================
+\section{Audit of the experimental database}\label{sec:audit}
+
+We compared each file in \texttt{HIC\_experimental\_data} used by the calibration with the
+tables in the original publications. We read the arXiv sources directly, since HEPData and Rivet were not reachable from our environment.
+
+\begin{table}[H]\centering\small
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{llp{9.3cm}}
+\toprule
+Observable & Source & Result \\
+\midrule
+Pb $dN_{\rm ch}/d\eta$ & ALICE, 1012.1657 & matches exactly (values and errors). \\
+Pb $dE_T/d\eta$ & ALICE, 1603.04775 & consistent (e.g.\ 0--5\%: $1737\pm6\pm97$~GeV). \\
+Pb $dN/dy$, $\langle p_T\rangle$ $\pi,K,p$ & ALICE, 1303.0737 & matches. $dN/dy$ is $\pi^++\pi^-$ with errors added \emph{linearly};
+  $\langle p_T\rangle$ is the charge average with averaged errors. \\
+Au $dN/dy$ $\pi,K$ & STAR, 0808.2041 & matches. K$^+$ errors carry spurious extra digits (0.816 vs 0.81, 0.1381 vs 0.13). \\
+Au $\langle p_T\rangle$ $\pi,K$ & STAR, 0808.2041 & uses $\pi^+$ and $K^+$ only, \emph{not} the charge average used for Pb--Pb. \\
+Pb $v_n\{2\}$, $\delta p_T$ & ALICE (HEPData) & could not be checked: values exist only as figures or HEPData records. \\
+Au $v_2\{2\}$, $v_3\{2\}$ & STAR & $v_3$ systematics were digitized from a figure (xyscan); see item 4 below. \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Audit summary. No transcription error large enough to matter was found in the values.}
+\label{tab:audit}
+\end{table}
+
+Issues that \emph{do} matter for an uncertainty study:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+\item \textbf{Inconsistent charge combination.} In \texttt{bayes\_exp.py} the Au--Au $\pi^\pm$ and $K^\pm$ errors are added
+  in \emph{quadrature}, whereas the Pb--Pb $\pi^++\pi^-$ errors in the database are added \emph{linearly}. Systematic
+  errors on $\pi^+$ and $\pi^-$ are almost fully correlated, so the linear sum is the right one. The Au--Au yield
+  errors are therefore underestimated by up to $\sqrt2$.
+\item \textbf{Missing normalization uncertainty.} ALICE quotes a separate, fully correlated uncertainty from the
+  centrality determination (0.5--5\%, growing towards peripheral events) for the identified-particle yields. It is not in the database.
+\item \textbf{Asymmetric non-flow band.} The STAR $v_2\{2\}$ systematics (up to 75\% of the value in peripheral bins)
+  include the $v_2\{2\}$--$v_2\{4\}$ non-flow band. That band is one-sided, but it is stored as a symmetric error.
+\item \textbf{Digitized values.} The STAR $v_3$ systematics were read off a figure, so their precision is limited.
+\item A cosmetic typo in \texttt{references.md}: one arXiv number is truncated to ``c''.
+\end{enumerate}
+Item 1 is a bug in the error treatment, not in the data. Items 2--3 are exactly the kind of
+correlated or non-Gaussian information that a diagonal covariance cannot represent.
+
+%======================================================================
+\section{GP inference of the uncorrelated fraction}\label{sec:rhat}
+
+For each observable group (one observable, one system, all centralities) we fit
+\begin{equation}
+y_i=f(x_i)+\epsilon_i,\qquad f\sim\mathcal{GP}(m,k),\qquad \epsilon_i\sim\mathcal N(0,\rhat^{\,2}\sigma_i^2),
+\end{equation}
+with $x=\sqrt{\text{centrality}}$, a linear mean, and an RBF kernel (Mat\'ern-5/2 as a check). We profile the marginal
+likelihood in $\rhat$. Here $\rhat$ estimates the fraction of each published error bar that behaves as point-to-point
+(uncorrelated) noise. The closure tests of the companion note show that the estimator is biased \emph{upward} at small $r$, so
+the values below are upper bounds on the true uncorrelated fraction.
+
+We use $\sqrt{\text{centrality}}$ because observables such as $v_2$ change rapidly in central collisions. In linear
+centrality the RBF cannot follow that change and puts the misfit into the noise. Pb--Pb $v_2$ then gives
+$\rhat=1.6$, an artefact (column ``lin.'' in Table~\ref{tab:rhat}).
+
+\begin{table}[H]\centering\small
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{llrrcccrr}
+\toprule
+ & & & median & $\rhat$ (RBF, $\sqrt{c}$) & $\rhat$ & $\rhat$ & \multicolumn{2}{c}{posterior region} \\
+ \cmidrule(lr){8-9}
+sys. & observable & $n$ & $\sigma/y$ & [68\% profile] & M5/2 & lin. & $\sigma_{\rm emu}/\sigma_{\rm exp}$ & exp.\ share \\
+\midrule
+\input{../ana/tab_rhat.tex}
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Inferred uncorrelated fraction $\rhat$ per observable group and, in the last two columns, the
+emulator-to-experiment uncertainty ratio in the posterior region (Sec.~\ref{sec:emuexp}). ``exp.\ share'' is
+the median of $\sigma_{\rm exp}^2/(\sigma_{\rm exp}^2+\sigma_{\rm emu}^2)$.}
+\label{tab:rhat}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.95\textwidth]{fig_rhat_js.png}
+\caption{Inferred $\rhat$ per observable group (RBF, $x=\sqrt{\text{centrality}}$, 68\% profile interval).}
+\label{fig:rhat}
+\end{figure}
+
+\textbf{Reading.} For yields and $\langle p_T\rangle$ the scatter is 2--20\% of the error bar ($\rhat^2\lesssim4\%$ of the
+variance). These errors are almost entirely systematic, so treating them as independent overcounts the
+information in their shape. Flow harmonics and $\delta p_T$ give $\rhat\approx0.16$. The exceptions are Pb--Pb $v_4\{2\}$
+($\rhat=0.65$) and Au--Au $v_3\{2\}$ ($\rhat=0.33$), where statistical errors are a large part of the total. With only
+6--9 points per group the profile intervals are wide, and the shape of the correlated part (RBF, fully correlated,
+\ldots) cannot be identified from the data (companion note, Sec.~5).
+
+%======================================================================
+\section{Experimental covariance models}\label{sec:models}
+
+Within each observable group, write $\Sexp=D\,[(1-r^2)\rho+r^2 I]\,D$ with $D={\rm diag}(\sigma_i)$. We compare:
+\begin{center}\small
+\begin{tabular}{lp{7.2cm}p{4.2cm}}
+\toprule
+label & within a group & between groups \\
+\midrule
+\texttt{diag} & $r=1$ (published error bars, independent) & 0 \\
+\texttt{jetscape} & $r=0$, $\rho={\rm RBF}(\ell=0.5)$ on the bin index scaled to $[0,1]$ (paper App.~D) & 0.8 for same-type groups \\
+\texttt{gp\_rbf} & $r=\rhat$, $\rho={\rm RBF}(\ell=0.5)$ & 0 \\
+\texttt{gp\_full} & $r=\rhat$, $\rho=1$ (fully correlated) & 0 \\
+\texttt{gp\_rbf\_group} & $r=\rhat$, $\rho={\rm RBF}(\ell=0.5)$ & 0.8 between correlated parts of same-type groups \\
+\bottomrule
+\end{tabular}
+\end{center}
+We cap $\rhat$ at 1. \texttt{gp\_rbf} and \texttt{gp\_full} bracket the unidentifiable shape of $\rho$: a smooth
+correlation that still lets the shape vary, versus a pure normalization. The JETSCAPE ansatz sets $r=0$,
+which makes $\Sexp$ numerically singular. It works in the likelihood only because $\Semu$ is added to it.
+
+%======================================================================
+\section{Which is larger: emulator or experimental uncertainty?}\label{sec:emuexp}
+
+We answer this in three ways, each at a different level.
+
+\paragraph{(a) Point by point.} For 300 draws from the \texttt{diag} posterior we compute the emulator standard
+deviation of every observable (including $\sigma_M$ and the truncation error) and divide it by the experimental error bar
+(Fig.~\ref{fig:emuexp}; last columns of Table~\ref{tab:rhat}).
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.72\textwidth]{fig_emu_vs_exp.png}
+\caption{$\sigma_{\rm emu}/\sigma_{\rm exp}$ in the posterior region (median over draws and bins; bars: 16--84\%).}
+\label{fig:emuexp}
+\end{figure}
+
+The answer depends on the observable. For yields, $dE_T/d\eta$ and $\langle p_T\rangle$ the experiment dominates
+($\sigma_{\rm emu}/\sigma_{\rm exp}=0.25$--$0.97$; it carries 52--94\% of the variance). For Pb--Pb $v_{2,3,4}\{2\}$,
+$\delta p_T/\langle p_T\rangle$ and Au--Au $v_3\{2\}$ the emulator dominates, by factors of 1.5--2.8. These are
+precisely the observables that constrain $\eta/s$ most directly.
+
+\paragraph{(b) Directions in observable space.} A per-point comparison is not enough once $\Sexp$ is correlated. A
+correlated $\Sexp$ is small along ``shape'' directions and large along ``normalization'' directions. We therefore
+compute the generalized eigenvalues $\lambda$ of $(\Semu,\Sexp)$ at the MAP. $\lambda<1$ marks a direction in observable
+space that the experiment dominates.
+\begin{center}\small
+\begin{tabular}{lcccc}
+\toprule
+ & \texttt{diag} & \texttt{gp\_rbf} & \texttt{gp\_full} & \texttt{jetscape} \\
+\midrule
+Pb--Pb: experiment-dominated directions (of 110) & 79 & 62 & 44 & 36 \\
+Au--Au: experiment-dominated directions (of 36) & 29 & 26 & 18 & 22 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Correlating the experimental errors \emph{hands directions over to the emulator}. Experimental precision
+gained along shape directions falls below the emulator noise and is lost. This is the mechanism by which the emulator masks
+correlation effects.
+
+\paragraph{(c) Parameter uncertainty (Fisher).} Linearizing the emulator at the MAP gives
+$F=\sum_s J_s^{\mathsf T}(a\Semu+b\Sexp)^{-1}J_s+F_{\rm prior}$. We propagate $F^{-1}$ to $\eta/s(T)$ and $\zeta/s(T)$ for
+the actual setting ($a=b=1$), a perfect emulator ($a=0$) and perfect data ($b\to0$):
+
+\begin{table}[H]\centering\small
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lccc|ccc|ccc}
+\toprule
+ & \multicolumn{3}{c|}{$\sigma(\eta/s)$, $T=0.15$} & \multicolumn{3}{c|}{$\sigma(\eta/s)$, $T=0.25$} & \multicolumn{3}{c}{$\sigma(\zeta/s)$, $T=0.20$} \\
+$\Sexp$ & emu+exp & perf.\ emu & perf.\ data & emu+exp & perf.\ emu & perf.\ data & emu+exp & perf.\ emu & perf.\ data \\
+\midrule
+\input{../ana/tab_fisher.tex}
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Linearized posterior widths. ``perf.\ data'' is the same for every row by construction.}
+\label{tab:fisher}
+\end{table}
+
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+\item With the actual emulator, every choice of $\Sexp$ gives nearly the same width: within 10\% of \texttt{diag}.
+\item Removing the experiment altogether (``perfect data'') reduces $\sigma(\eta/s)$ by only 5--15\%. Removing the emulator
+  (``perfect emulator'') with the diagonal $\Sexp$ reduces it by 10--30\%. With the published error bars, the two sources
+  contribute comparably.
+\item With a perfect emulator, correlations matter a great deal. \texttt{gp\_full} shrinks $\sigma(\eta/s)$ to 0.007 / 0.018
+  (vs 0.016 / 0.029 for \texttt{diag}), a factor of 1.6--2.3 (1.2--1.4 at $T\ge0.3$~GeV). This assumes an exact model; see Sec.~\ref{sec:emu0}. \texttt{jetscape} shrinks it by a factor of 1.1--1.6. A correlated systematic error is
+  \emph{less} damaging than an independent one of the same size, because the model can absorb the normalization while the
+  shape stays measured.
+\end{itemize}
+In short, the emulator uncertainty is the limiting factor. Better knowledge of the experimental correlations pays off
+only once the emulator error falls below the experimental \emph{shape} uncertainty, i.e.\ by a factor of $\sim$3--5
+for the flow observables.
+
+%======================================================================
+\section{Effect on the shear and bulk viscosity posteriors}\label{sec:posteriors}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{fig_visc_main.png}
+\caption{$\eta/s(T)$ and $\zeta/s(T)$: median (thick) and 90\% credible interval (thin; shaded for \texttt{diag}) for the
+five experimental covariances.}
+\label{fig:visc}
+\end{figure}
+
+\begin{table}[H]\centering\scriptsize
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lcccc|cccc}
+\toprule
+ & \multicolumn{4}{c|}{$\eta/s$ at $T$ [GeV]} & \multicolumn{4}{c}{$\zeta/s$ at $T$ [GeV]} \\
+$\Sexp$ & 0.15 & 0.20 & 0.25 & 0.30 & 0.15 & 0.20 & 0.25 & 0.30 \\
+\midrule
+\input{../ana/tab_visc.tex}
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Posterior medians, with (shift in units of the \texttt{diag} posterior $\sigma$, ratio of 90\% widths to
+\texttt{diag}) in parentheses. The perfect-emulator rows are compared with \texttt{diag@emu0}.}
+\label{tab:visc}
+\end{table}
+
+\textbf{Reading.}
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+\item \textbf{Smooth (RBF) correlations change little.} \texttt{jetscape}, \texttt{gp\_rbf} and \texttt{gp\_rbf\_group} move
+  $\eta/s$ by at most $+0.5\sigma$ (at $T=0.15$~GeV, upwards) and $\zeta/s$ by at most $-0.8\sigma$ (\texttt{gp\_rbf} at
+  $T=0.15$~GeV). The 90\% widths change by $\pm$5--15\%. This is comparable to the sampler noise. The most affected
+  non-viscous parameters are $T_{\rm sw}$ (\texttt{gp\_rbf}: $+1.6\sigma$, width $\times1.7$) and $\tau_R$
+  (\texttt{gp\_rbf\_group}: $-1.1\sigma$).
+\item \textbf{Fully correlated errors change the result.} With \texttt{gp\_full}, every error bar except its $\rhat$ part
+  becomes a free normalization. The calibration then fits only the \emph{shapes} of the centrality dependences. $\eta/s$ at
+  $T\ge0.2$~GeV drops by 0.7--0.85$\sigma$ (0.106$\to$0.069 at 0.25~GeV) with intervals 10--40\% narrower, and the bulk
+  peak moves to higher temperature ($T_\zeta$: $+1.4\sigma$; $\zeta/s$ at 0.25--0.30~GeV: $+1.4\sigma$). The normalizations
+  absorb the overall levels ($N$[Au] $-3.3\sigma$, $N$[Pb] $+1.5\sigma$), together with $d_{\min}$ and $\sigma_k$.
+\item The two GP variants bracket the unidentifiable shape of $\rho$. Their difference, $\sim$0.04 in $\eta/s$ at 0.25~GeV and
+  $\sim$0.07 in $\zeta/s$, is an honest estimate of the \emph{systematic} uncertainty from not knowing the experimental
+  correlations. It is about half the 90\% half-width of the diagonal posterior.
+\end{itemize}
+
+\begin{table}[H]\centering\scriptsize
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lcccc}
+\toprule
+parameter & \input{../ana/tab_params_head.tex} \\
+\midrule
+\input{../ana/tab_params.tex}
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{All parameters: median shift relative to \texttt{diag} (in \texttt{diag} $\sigma$) / ratio of 90\% widths.}
+\label{tab:params}
+\end{table}
+
+%======================================================================
+\section{Perfect-emulator test}\label{sec:emu0}
+
+To check the Fisher conclusion beyond linear order we rerun the MCMC with $\Semu$ set to zero (``@emu0'').
+The emulator \emph{mean} is still used, so this shows what the posterior would look like with an emulator of
+negligible uncertainty but the same central prediction.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{fig_visc_emu0.png}
+\caption{Perfect emulator (dashed; emulator variance set to zero) for the three experimental covariances, compared with the real-emulator diagonal baseline (solid, shaded).}
+\label{fig:emu0}
+\end{figure}
+
+\textbf{Reading.} With the published (diagonal) error bars, removing the emulator variance tightens $\eta/s$ at low $T$
+(90\% interval $0.16$--$0.21$ instead of $0.11$--$0.19$ at 0.15~GeV) and makes the shear viscosity fall faster with
+temperature. The fit remains acceptable: $\chi^2=124/110$ (Pb--Pb) and $35/36$ (Au--Au) with $\Sexp$ alone.
+
+The correlated cases behave very differently:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+\item \texttt{gp\_rbf@emu0} still fits ($\chi^2=130/110$ and $34/36$). Relative to \texttt{diag@emu0}, $\eta/s$ at $T\ge0.25$~GeV
+  shifts by $+1$ to $+2.7\sigma$ and the low-$T$ bulk peak drops by $2.8\sigma$. Once the emulator noise is gone,
+  the correlation structure moves the posterior by more than its own width. This is the effect that the real emulator masks.
+\item \texttt{gp\_full@emu0} does \emph{not} fit: $\chi^2=1554/110$ (Pb--Pb) and $281/36$ (Au--Au) at the MAP. Its
+  extremely narrow, kinked bands in Fig.~\ref{fig:emu0} are the signature of a model forced into a corner, not a measurement. With fully
+  correlated errors the only shape freedom left is $\rhat\sigma_i$, i.e.\ 0.2--1\% of the value for yields and $\langle p_T\rangle$.
+  That is far below the 4--10\% accuracy of the emulator \emph{mean} and, very likely, below the accuracy of the model itself.
+\end{itemize}
+The last point is the main practical lesson. The correlations reduce the experimental \emph{shape} uncertainty to below
+the level at which the model (or emulator) can be trusted. Exploiting them therefore requires a model-discrepancy term (or
+a more accurate emulator) in the likelihood. Otherwise the calibration chases emulator or model artefacts. The Fisher
+estimate of Table~\ref{tab:fisher} (a factor of 2.3 gain) assumes the model is exact, so it is an upper bound.
+
+%======================================================================
+\section{Goodness of fit: which covariance do the data prefer?}\label{sec:gof}
+
+At the MAP of each chain we evaluate $\chi^2=\Delta y^{\mathsf T}(\Semu+\Sexp)^{-1}\Delta y$ and the maximum log-likelihood.
+The determinant term makes $\ln L_{\max}$ comparable across covariance models.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{Pb--Pb} & \multicolumn{2}{c}{Au--Au} \\
+$\Sexp$ & $\chi^2/n$ & $\ln L_{\max}$ & $\chi^2/n$ & $\ln L_{\max}$ \\
+\midrule
+\input{../ana/tab_gof.tex}
+\bottomrule
+\end{tabular}
+\caption{Goodness of fit at each chain's MAP.}
+\label{tab:gof}
+\end{table}
+
+\textbf{Reading.} Correlated covariances fit the data much better than the diagonal one: $\ln L_{\max}$ rises by 63--96
+units in Pb--Pb and by up to 31 in Au--Au. \texttt{gp\_rbf} is best in Pb--Pb ($\Delta\ln L=+96$ over \texttt{diag}) and
+\texttt{gp\_full} in Au--Au. The $\chi^2/n$ below 1 for \texttt{diag} (75/110) is itself a sign that the published error bars,
+treated as independent, are too large for the point-to-point scatter, which is what $\rhat<1$ says. The JETSCAPE ansatz
+($r=0$) gives a worse $\chi^2$ (159/110) because it leaves no room for uncorrelated noise. The GP variants fit better and
+stay well conditioned. Caveat 2 below applies: part of this preference is built in, because $\rhat$ was inferred from the same data.
+
+%======================================================================
+\section{Caveats}\label{sec:caveats}
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+\item \textbf{Shape of $\rho$.} The data fix the uncorrelated fraction, not the shape of the correlated part. We bracket it with
+  RBF and fully correlated forms, and the two give visibly different posteriors (Sec.~\ref{sec:posteriors}). Only the
+  experiments' breakdown of their systematic errors can settle this.
+\item \textbf{$\rhat$ uses the same data.} $\rhat$ is inferred from the points that are then fitted. The $\ln L_{\max}$
+  preference for correlated models is therefore partly built in. A cleaner approach would marginalize $r$ inside the
+  calibration.
+\item \textbf{Few points per group.} With 6--22 points per group, the profile intervals on $\rhat$ are wide (Table~\ref{tab:rhat}),
+  and the result depends on the choice of smooth variable (centrality vs $\sqrt{\text{centrality}}$).
+\item \textbf{Sampler.} The chains have low acceptance and $\tau\sim170$. Shifts below $\sim0.2\sigma$ and width ratios within
+  $\pm10\%$ of 1 are not significant.
+\item \textbf{Our emulator, not the original.} We retrained the emulator (same architecture, same design and deletions). Its
+  validation is consistent with the paper's, but the predictions are not bit-identical. Only Grad $\delta f$ was run.
+\item \textbf{Database issues} (Sec.~\ref{sec:audit}) were not corrected in these runs, so that the comparison isolates
+  the covariance choice. Fixing the Au--Au quadrature sum would enlarge those error bars by up to $\sqrt2$.
+\end{enumerate}
+
+%======================================================================
+\section{Conclusions}\label{sec:conclusions}
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+\item \textbf{Database.} No transcription errors in the values we could check. There are inconsistencies in the error treatment:
+  Au--Au charge sum in quadrature vs linear for Pb--Pb, a $\pi^+/K^+$-only $\langle p_T\rangle$, and the omitted ALICE normalization
+  uncertainty. The symmetric STAR non-flow band is a genuine non-Gaussian feature.
+\item \textbf{Uncorrelated fraction.} For most observables the published errors behave as 80--98\% correlated
+  ($\rhat\approx0.02$--0.2). The exceptions are Pb--Pb $v_4\{2\}$ and Au--Au $v_3\{2\}$.
+\item \textbf{Emulator vs experiment.} The emulator dominates for the flow harmonics and $\delta p_T$ (by 1.5--2.8 times), and the
+  experiment for yields and $\langle p_T\rangle$. Correlating the experimental errors hands more directions in observable space
+  to the emulator (Pb--Pb: 79 $\to$ 44--62 experiment-dominated directions out of 110).
+\item \textbf{Effect on viscosities.} With the real emulator, smooth correlations shift $\eta/s$ and $\zeta/s$ by $\lesssim0.5$--$0.8\sigma$.
+  Fully correlated errors shift $\eta/s(T\ge0.2)$ down by $\sim0.8\sigma$ and the bulk peak to higher $T$ by $\sim1.4\sigma$. The spread
+  between these choices is a systematic uncertainty of about half the current width.
+\item \textbf{Masking.} Yes, the emulator masks most of the effect. With a perfect emulator the same correlations move the posterior
+  by 1--3$\sigma$. With fully correlated errors the fit then breaks down altogether, because the allowed shape freedom is smaller
+  than the emulator or model accuracy.
+\item \textbf{Recommendation.} (a) Fix the database inconsistencies. (b) Use a GP-informed $\Sexp$ (\texttt{gp\_rbf}-like) as the
+  default, with \texttt{gp\_full} as a systematic variation. (c) Add a model-discrepancy term before trusting any
+  correlated-error gain. (d) Ask the collaborations for the breakdown of their systematic errors, the only way to fix the shape of $\rho$.
+\end{enumerate}
+
+\paragraph{Reproducibility.} All scripts are in \texttt{ana/}: \texttt{jsdata.py} (loader), \texttt{jsemu.py} (emulator),
+\texttt{infer\_r\_js\_sqrt.py} ($\rhat$), \texttt{jsmcmc.py} (calibration; \texttt{python3 jsmcmc.py MODE 1500 2500}),
+\texttt{emu\_vs\_exp.py}, \texttt{compare\_posteriors.py}, \texttt{gof.py}, \texttt{fig\_*.py} and \texttt{make\_tables.py}.
+Every table in this note is generated from the result JSON files.
+
+\end{document}
