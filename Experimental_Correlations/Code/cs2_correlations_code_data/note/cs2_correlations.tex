@@ -1,0 +1,428 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{adjustbox}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+\graphicspath{{../figs/}}
+\newcommand{\rhat}{\hat r}
+\newcommand{\cs}{c_s^2}
+\newcommand{\stot}{\sigma_{\rm tot}}
+
+\title{\textbf{Correlated uncertainties in the speed-of-sound extraction}\\[1mm]
+\large GP inference of the uncorrelated fraction for CMS and ALICE $\langle p_T\rangle$ vs.\ multiplicity data}
+\author{Working notes --- T.~S.~Domingues}
+\date{2 December 2026 (updated with the CMS HEPData record)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+We apply the Gaussian-process (GP) method of the companion note to the normalized
+$\langle p_T\rangle$ versus multiplicity data used by CMS (arXiv:2401.06896) and ALICE
+(arXiv:2506.10394) to extract the squared speed of sound $\cs$. In all nine data sets (CMS and
+eight ALICE centrality estimators) the points scatter by only 5--19\% of their published error
+bars: 96--99.8\% of the published variance behaves as correlated. The GP-inferred uncorrelated
+noise reproduces, within about 30\%, the statistical uncertainties on $\cs$ quoted by both
+collaborations, although the GP never saw them. The CMS HEPData record, which separates
+statistical and systematic errors, sharpens this: the point-to-point scatter is about three times
+the published statistical errors, and the data require an extra uncorrelated component of
+$q\simeq0.06$--$0.11$ of the systematic error ($q=0$ excluded at $2\Delta\ln L=26$--$167$). The
+published statistical uncertainty on $\cs$ (0.002) agrees with this inferred uncorrelated noise
+(0.0010--0.0014) better than with a fit to the statistical column alone (0.0005--0.0007). A fit to the published points with a diagonal
+covariance gives $\chi^2/{\rm ndf}=0.02$--$0.24$ and a $\cs$ uncertainty 4--24 times the
+statistical one. When the inferred correlations are used, $\cs$ moves by up to $\sim$1--2.5
+diagonal standard deviations, depending on the assumed shape of the correlated part. If the fit
+range includes the dip below the knee, as in the ALICE fits, the shifts grow to 2--4$\sigma$:
+the correlated likelihood exposes that the fit function does not describe the dip, a deficiency
+that diagonal errors hide.
+\end{abstract}
+
+% =====================================================================
+\section{Observable and how the collaborations quote uncertainties}
+% =====================================================================
+
+Both experiments fit the normalized mean transverse momentum $y=\langle p_T\rangle/\langle
+p_T\rangle^{0\text{--}5\%}$ as a function of the normalized multiplicity $x$ with the
+parametrization of Gardim et al.,
+\begin{equation}
+y=\left(\frac{x}{f(x)}\right)^{\cs},\qquad
+f(x)=x-\sigma_k\sqrt{\tfrac{2}{\pi}}\,
+\frac{\exp\!\big[-(x-x_k)^2/2\sigma_k^2\big]}{\operatorname{erfc}\!\big[(x-x_k)/\sqrt2\sigma_k\big]},
+\label{eq:gardim}
+\end{equation}
+with the knee parameters $(x_k,\sigma_k)$ fixed from the multiplicity distribution. Below the
+knee $y\to1$; above it $y\propto x^{\cs}$.
+
+\paragraph{CMS.} Fit range $x>1.14$ (9 points). Statistical uncertainty on $\cs$ from the fit;
+systematic uncertainty from refits with varied track selection ($\pm0.002$), $p_T$
+extrapolation ($\pm0.012$) and lower fit limit ($\pm0.010$). The point-by-point systematic band
+is shown but is not used as an input to the fit.
+
+\paragraph{ALICE.} Fit range from $x=1$ to the last point. Statistical uncertainty on $\cs$ from
+1000 refits with each point shifted independently by its statistical error; systematic
+uncertainty from the choice of extrapolation function and the knee-parameter uncertainty. The
+figure shows only the combined (stat $\oplus$ syst) bar per point. The track-selection
+uncertainty, which ALICE identifies as the dominant source for $y$, is not among the sources
+listed for the $\cs$ systematic.
+
+\paragraph{Consequence.} Neither collaboration propagates the point-by-point systematic errors
+through the fit. Anyone who instead uses the published points and bars in a $\chi^2$ or Bayesian
+analysis (for example from HEPData) must decide how those bars are correlated. That decision is
+what this note quantifies.
+
+% =====================================================================
+\section{Data}
+% =====================================================================
+
+The first analysis used the vector PDF figures in the arXiv sources, since the HEPData records
+were not reachable from the analysis environment. The CMS record (\texttt{ins2747107} v1) was
+obtained afterwards and is analysed in Sec.~\ref{sec:hep}; the ALICE results still rest on the
+figure. The figures were read (CMS Fig.~3; ALICE Fig.~4), using the drawing coordinates of markers, error bars and the
+CMS systematic band, calibrated on the major tick marks. The coordinates are stored to 0.01~pt,
+which corresponds to $\sim10^{-6}$ in $y$, two orders of magnitude below the noise level inferred
+below.
+
+\begin{itemize}[leftmargin=*]
+\item \textbf{CMS}: 39 points; total error = systematic band $\oplus$ statistical bar. The
+  statistical bars are hidden by the marker except for the last two points
+  ($0.0005$, $0.0008$), so they are $\lesssim5\times10^{-4}$ elsewhere.
+\item \textbf{ALICE}: 25 points for estimators I, II, III, V, VI, VII, VIII; 18 for IX. Estimator
+  IV (black diamonds on the coarse $E_T$ axis) was dropped: its bars are hidden by the markers.
+\end{itemize}
+
+\paragraph{Validation of the extraction.} Refitting Eq.~\eqref{eq:gardim} to the extracted ALICE
+points with the published knee parameters and range reproduces all published $\cs$ values within
+$0.001$--$0.004$ (error-weighted fit). For CMS, the quoted knee parameters
+$(x_k,\sigma_k)=(1.11,0.0272)$ do \emph{not} reproduce the drawn fit curve (residuals
+$9\times10^{-4}$, ten times the statistical error) and give $\cs=0.193$ on the data. Leaving them
+free reproduces the drawn curve exactly (residuals $7\times10^{-6}$) with $(1.121,0.0187)$ and
+$\cs=0.235$; the pair $(1.1245,0.022)$ reproduces it almost as well with $\cs=0.241$. We use
+$(1.121,0.0187)$ and checked that all relative statements below are unchanged with
+$(1.1245,0.022)$. The strong degeneracy between $\cs$ and the knee parameters is itself worth
+noting.
+
+% =====================================================================
+\section{Inferred uncorrelated fraction}
+% =====================================================================
+
+For each data set we fit
+\begin{equation}
+\ln y\sim\mathcal N\!\big(0,\ K_{\rm lin}+K_{\rm smooth}(A,L)+\rhat^{\,2}\,{\rm diag}(\sigma_{{\rm tot},i}^2)\big),
+\end{equation}
+with relative total errors $\sigma_{{\rm tot},i}$, maximizing the marginal likelihood over $(A,L,\rhat)$
+and profiling $\rhat$. $K_{\rm smooth}$ is an RBF kernel; a Matérn-5/2 kernel (rougher curves,
+hence more able to absorb scatter) is used as a check. The minimum length scale is 1.5 times the
+median point spacing.
+
+\begin{table}[H]
+\centering\footnotesize
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+Data set & centrality estimator & $n$ & $\rhat$ (RBF) [68\%] & $\rhat$ (M52) & corr.\ share (\%) &
+$\sigma(\cs)$, unc.\ only & pub.\ stat \\
+\midrule
+CMS & $E_T$ HF, $3<|\eta|<5$ & 39 & 0.184 [0.18, 0.21] & 0.192 & 96.6 & 0.0015 & 0.0020 \\
+ALICE I & $N_{\rm ch}$, no gap & 25 & 0.100 [0.09, 0.12] & 0.110 & 99.0 & 0.0009 & 0.0007 \\
+ALICE V & tracklets, no gap & 25 & 0.090 [0.07, 0.10] & 0.076 & 99.2 & 0.0014 & 0.0013 \\
+ALICE II & $N_{\rm ch}$, gap & 25 & 0.144 [0.14, 0.16] & 0.144 & 97.9 & 0.0020 & 0.0018 \\
+ALICE VI & tracklets, gap & 25 & 0.114 [0.10, 0.12] & 0.114 & 98.7 & 0.0022 & 0.0025 \\
+ALICE VII & tracklets, gap & 25 & 0.112 [0.09, 0.12] & 0.100 & 98.7 & 0.0024 & 0.0024 \\
+ALICE VIII & tracklets, gap & 25 & 0.144 [0.12, 0.16] & 0.138 & 97.9 & 0.0025 & 0.0023 \\
+ALICE IX & $N_{\rm ch}$ V0, forward & 18 & 0.046 [0.04, 0.05] & 0.052 & 99.8 & 0.0030 & 0.0028 \\
+ALICE III & $E_T$, no gap & 25 & 0.102 [0.10, 0.12] & 0.094 & 99.0 & 0.0009 & 0.0006 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{GP-inferred uncorrelated fraction $\rhat=\sigma_{\rm unc}/\stot$. ``Corr.\ share'' is
+$1-\rhat^2$, the fraction of the published variance that is correlated. The last two columns
+compare the $\cs$ uncertainty obtained using only the inferred uncorrelated noise
+($\rhat\,\stot$, diagonal) with the statistical uncertainty published by the collaboration. The
+profile intervals are quantized by the $r$ grid (step 0.02).}
+\label{tab:rhat}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig1_data_gp_residuals.png}
+\caption{Top: extracted points with their published total error bars and the GP smooth part.
+Bottom: residuals in units of the published error. If the errors were uncorrelated, these would
+scatter with unit width; their rms is 0.04--0.17.}
+\label{fig:resid}
+\end{figure}
+
+\paragraph{Validation against the published statistical errors.} The statistical uncertainties of
+these measurements are genuinely uncorrelated between points, since different multiplicity bins
+contain different events. If $\rhat\,\stot$ is the uncorrelated part, a fit using only it should
+reproduce the published statistical uncertainty on $\cs$. It does, for all nine data sets, within
+about 30\% (Table~\ref{tab:rhat}, Fig.~\ref{fig:valid}), although the method only used the total
+bars and the smoothness of the points. This is strong evidence that the method measures what it
+is meant to measure. Whether ``uncorrelated'' equals ``statistical'' point by point is a sharper
+question, which the CMS HEPData record answers in Sec.~\ref{sec:hep}: only to within a factor of
+about three.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.5\textwidth]{fig2_validation_stat.png}
+\caption{$\cs$ uncertainty from the GP-inferred uncorrelated noise versus the published
+statistical uncertainty. Bars: $\rhat$ varied over its profile interval.}
+\label{fig:valid}
+\end{figure}
+
+\paragraph{Closure test on the real grids.} Pseudo-data were generated on each experiment's $x$
+grid with its error bars, with truth equal to the GP smooth part and known $(r,\rho)$, and refit
+40 times per configuration. The method is unbiased for $r\gtrsim0.4$ but biased \emph{upward} at
+small $r$: on the CMS grid a true $r=0.05$--$0.10$ returns 0.10--0.15 for long-range correlated
+shapes; on the ALICE grids (non-uniform spacing, irregular bar sizes) it returns 0.15--0.25. For
+correlations with length 0.02 (about one to two ALICE bins near the knee) part of the correlated
+error is counted as noise, as expected. The measured $\rhat$ are therefore \emph{upper bounds}: the
+correlated share is at least as large as quoted.
+
+% =====================================================================
+\section{Impact on \texorpdfstring{$\cs$}{cs2}}
+% =====================================================================
+
+We refit $\cs$ by generalized least squares with the covariance
+\begin{equation}
+\Sigma=D\big[(1-\rhat^{\,2})\,\rho+\rhat^{\,2}I\big]D,\qquad D={\rm diag}(\sigma_{{\rm tot},i}),
+\end{equation}
+using the measured $\rhat$ and three shapes of the correlated part: fully correlated
+($\rho_{ij}=1$) and RBF with $\ell=0.05$ and $0.1$ in units of normalized multiplicity (the fit
+ranges span 0.07--0.2). The reference is the diagonal fit with the published total bars
+($\Sigma=D^2$), which is what a direct use of the published points gives.
+
+\begin{table}[H]
+\centering\footnotesize
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Data set & pub.\ $\cs$ & diagonal & $\chi^2$/ndf & corr.: $\cs$ range & corr.: $\sigma$ range &
+shift / $\sigma_{\rm diag}$ & corr.\ $\chi^2$/ndf \\
+\midrule
+CMS & 0.241 & 0.234$\pm$0.008 & 0.13 & 0.216--0.227 & 0.008--0.010 & -2.2 to -0.9 & 3.7, 2.6, 3.2 \\
+ALICE I & 0.137 & 0.137$\pm$0.009 & 0.04 & 0.131--0.138 & 0.002--0.004 & -0.7 to +0.2 & 4.1, 1.5, 1.9 \\
+ALICE V & 0.177 & 0.178$\pm$0.016 & 0.03 & 0.176--0.190 & 0.003--0.007 & -0.1 to +0.8 & 3.8, 0.5, 1.3 \\
+ALICE II & 0.179 & 0.181$\pm$0.014 & 0.03 & 0.186--0.193 & 0.005--0.008 & +0.4 to +0.9 & 0.7, 0.6, 0.7 \\
+ALICE VI & 0.187 & 0.189$\pm$0.020 & 0.03 & 0.185--0.206 & 0.006--0.012 & -0.2 to +0.8 & 1.7, 1.3, 1.5 \\
+ALICE VII & 0.208 & 0.209$\pm$0.022 & 0.02 & 0.200--0.221 & 0.006--0.018 & -0.4 to +0.6 & 1.3, 0.9, 1.1 \\
+ALICE VIII & 0.147 & 0.151$\pm$0.017 & 0.24 & 0.149--0.193 & 0.005--0.011 & -0.1 to +2.5 & 2.7, 1.0, 1.5 \\
+ALICE IX & 0.115 & 0.121$\pm$0.066 & 0.07 & 0.155--0.177 & 0.006--0.012 & +0.5 to +0.8 & 5.6, 1.8, 4.9 \\
+ALICE III & 0.437 & 0.435$\pm$0.008 & 0.13 & 0.410--0.416 & 0.002--0.005 & -2.9 to -2.3 & 1.3, 0.6, 1.2 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{$\cs$ with diagonal versus correlated covariance, fit range above the dip (CMS $x>1.14$,
+ALICE $x\ge1.08$). The ``corr.'' columns give the range over the three shapes (fully correlated,
+RBF $\ell=0.05$, RBF $\ell=0.1$); the last column lists the three $\chi^2/{\rm ndf}$ in that
+order. The CMS value differs from the published one because of the knee parameters (Sec.~2).}
+\label{tab:cs2}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig3_cs2_shifts.png}
+\caption{Shift of $\cs$ relative to the diagonal fit, in units of the diagonal uncertainty, for
+each covariance. Left: the published fit ranges. Right: ALICE range starting above the dip. Open
+markers: $\chi^2/{\rm ndf}>3$.}
+\label{fig:shifts}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig4_fit_range.png}
+\caption{$\cs$ versus the lower edge of the fit range. Diagonal fits do not depend on it;
+correlated fits do, until the range starts above the dip.}
+\label{fig:range}
+\end{figure}
+
+\paragraph{Findings.}
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Diagonal errors are inconsistent with the data.} With the published bars taken as
+  independent, $\chi^2/{\rm ndf}=0.02$--$0.24$ in the fit ranges above the dip (Table~\ref{tab:cs2}).
+  The fit curve passes through the points far more closely than independent errors of that size
+  allow. The diagonal $\cs$ uncertainty (0.008--0.066) is 4--24 times the statistical one.
+\item \textbf{The central value moves by up to $\sim$1--2.5$\,\sigma_{\rm diag}$} once the
+  correlations are included, with fit ranges above the dip. For CMS, $\cs$ moves down by 0.007--0.018
+  (0.9--2.2$\sigma$) for all three shapes. For the ALICE multiplicity estimators with a gap
+  (II, VI, VII, VIII), the shifts are mostly within $\pm1\sigma$, with VIII up to $+2.5\sigma$ for
+  the fully correlated shape. For the forward estimator IX, $\cs$ rises from 0.12 to 0.155--0.177,
+  but with $\chi^2/{\rm ndf}$ up to 5.6 on only 5 points.
+\item \textbf{The uncertainty depends on the shape.} With correlations, $\sigma(\cs)$ shrinks by up
+  to a factor $\sim$2--10 for ALICE and grows by up to 25\% for CMS with short-range shapes. The
+  measured $\rhat$ does not fix this; the shape of the correlated part (Sec.~\ref{sec:cannot}) does.
+\item \textbf{The dip below the knee.} With the ALICE fit range ($x\ge1$), the correlated fits
+  shift $\cs$ by up to $+0.06$ for II and $+0.14$ for IX (2--4$\sigma$), with $\chi^2/{\rm ndf}$ up
+  to 50. Between $x=1$ and the knee the data dip below 1 by $\sim10^{-3}$, while
+  Eq.~\eqref{eq:gardim} predicts exactly 1. With diagonal errors the dip is within the bars; with
+  correlated errors it becomes significant and pulls the fit. This is a fit-function deficiency
+  made visible by the correct covariance, not a statistical effect.
+\item \textbf{Comparison with the quoted systematics.} For CMS the spread over shapes (0.216--0.234)
+  is similar to the quoted systematic (0.016), which was obtained from refits and so already
+  behaves as a correlated variation. For ALICE, the spread from the shape and fit range alone
+  (0.01--0.07 for II, VI, VII, VIII) is comparable to or larger than the quoted systematics
+  (0.008--0.025).
+\end{enumerate}
+
+
+% =====================================================================
+\section{Check with the CMS HEPData record}
+\label{sec:hep}
+% =====================================================================
+
+The record (Table ``Figure 3'', 44 points from $x=0.733$) gives the central value, a statistical
+and a systematic error per point.
+
+\paragraph{Comparison with the figure extraction.} On the points quoted with five decimals,
+figure and table agree to $\le0.5\times10^{-5}$; the systematic band agrees to
+$\sim2\times10^{-5}$. On the points quoted with four decimals they differ by up to
+$5\times10^{-5}$, i.e.\ half the last digit. The HEPData central values are therefore rounded,
+and the figure was drawn with unrounded numbers. Trailing zeros are dropped in the CSV
+(``1.017'' is 1.0170). Rounding to $10^{-4}$ adds an uncorrelated noise of
+$10^{-4}/\sqrt{12}\approx3\times10^{-5}$, larger than the quoted statistical error of many
+points, and is included below.
+
+\paragraph{Features of the statistical column.} It is quoted to $10^{-5}$. It is 0 for the six
+lowest-multiplicity points and for $x=1.1545$, which lies inside the $\cs$ fit range; its
+neighbours have $3\times10^{-5}$ and $10^{-4}$. A $\chi^2$ built from the statistical column alone
+gives that point essentially infinite weight. We treat the zero as a rounding floor and, in
+the $\cs$ fits, also show results with the value interpolated from its neighbours
+($6.7\times10^{-5}$).
+
+\paragraph{Direct test.} We fit
+\begin{equation}
+\ln y\sim\mathcal N\!\Big(0,\ K_{\rm lin}+K_{\rm smooth}
++{\rm diag}\big(\sigma_{{\rm stat},i}^2+\sigma_{{\rm rnd},i}^2+q^2\sigma_{{\rm sys},i}^2\big)\Big),
+\end{equation}
+where $q$ is the fraction of the systematic error that acts point to point. $q=0$ is the
+hypothesis ``uncorrelated = statistical (+ rounding)''.
+
+\begin{table}[H]
+\centering\footnotesize
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Central values & kernel & $\hat q$ [68\%] & $2\Delta\ln L$ ($\hat q$ vs $q=0$) & $\rhat$ in $r^2\sigma_{\rm tot}^2$ form \\
+\midrule
+HEPData (44 pts, rounded) & RBF & 0.110 [0.085, 0.115] & 89.6 & 0.172 \\
+HEPData (44 pts, rounded) & Matérn-5/2 & 0.060 [0.060, 0.095] & 25.7 & -- \\
+figure (39 pts, unrounded) & RBF & 0.110 [0.100, 0.115] & 167.4 & 0.190 \\
+figure (39 pts, unrounded) & Matérn-5/2 & 0.095 [0.075, 0.110] & 45.2 & -- \\
+\bottomrule
+\end{tabular}
+\caption{Fraction $q$ of the systematic error that must be uncorrelated, CMS. The last column is
+the parametrization of Sec.~3 for comparison (figure-only analysis: 0.184).}
+\label{tab:q}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig5_hep_stat_test.png}
+\caption{Left: published systematic and statistical errors, the inferred uncorrelated error, and
+the residuals around the GP smooth part (figure central values, which are unrounded). Right:
+profile likelihood in $q$.}
+\label{fig:hep}
+\end{figure}
+
+\paragraph{Result.} The statistical errors do not account for the scatter. Between $x\approx0.86$
+and $1.14$ the residuals are $\sim$3 times the quoted statistical error (1--4$\times10^{-5}$ against
+$1\times10^{-5}$); for the six points with a statistical error of 0 they are 3--8$\times10^{-5}$; in
+the $\cs$ fit range the excess comes from a few points ($x=1.1545$, which has a statistical error
+of 0, and $x=1.1808$, $1.1925$ at about $4\sigma$). The data need an additional uncorrelated
+component of 6--11\% of the systematic error. Physically this could be underestimated
+statistical errors, a point-to-point part of the systematics (the systematic itself jumps from
+0.0012 to 0.0022 at $x=1.1987$), or structure not captured by a smooth curve. The data alone cannot
+tell these apart, but all three enter the likelihood as uncorrelated noise.
+
+\paragraph{$\cs$ with the HEPData errors.} Fit range $x>1.14$, knee parameters $(1.121,0.0187)$,
+statistical zero interpolated:
+\begin{table}[H]
+\centering\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Covariance & $\cs$ & $\chi^2$/ndf & shift / $\sigma_{\rm tot,diag}$ \\
+\midrule
+statistical only, diagonal & $0.2366\pm0.0007$ & 49.5/8 & $+0.35$ \\
+total (stat $\oplus$ sys), diagonal & $0.2338\pm0.0081$ & 1.0/8 & 0 \\
+stat + $q$ sys, diagonal (inferred uncorrelated part only) & $0.2358\pm0.0013$ & 26.2/8 & $+0.25$ \\
+stat uncorrelated + sys fully correlated (``standard'') & $0.2366\pm0.0038$ & 49.5/8 & $+0.35$ \\
+stat + $q$ sys unc.\ + $(1-q^2)$ sys fully correlated & $0.2302\pm0.0070$ & 25.5/8 & $-0.44$ \\
+stat + $q$ sys unc.\ + $(1-q^2)$ sys RBF $\ell=0.05$ & $0.2169\pm0.0101$ & 20.0/8 & $-2.10$ \\
+stat + $q$ sys unc.\ + $(1-q^2)$ sys RBF $\ell=0.1$ & $0.2257\pm0.0091$ & 24.1/8 & $-1.00$ \\
+\bottomrule
+\end{tabular}
+\caption{$\cs$ from the CMS HEPData points, $q=0.110$. With the published statistical zero kept,
+the statistical-only fit gives $0.2344\pm0.0005$ ($\chi^2/{\rm ndf}=75.2/8$). The knee choice
+$(1.1245,0.022)$ shifts all values by $\approx+0.006$ and leaves the relative shifts unchanged
+($-2.1$ to $+0.9\,\sigma$); $q=0.060$ gives $-2.0$ to $+0.35\,\sigma$.}
+\label{tab:hepcs2}
+\end{table}
+
+Three points follow. (i) A fit with the statistical errors alone gives $\sigma(\cs)=0.0005$--$0.0007$,
+three times below the published 0.002, with $\chi^2/{\rm ndf}\approx6$--$9$; scaling by
+$\sqrt{\chi^2/{\rm ndf}}$, or using the inferred uncorrelated noise (0.0010--0.0014), brings it close
+to the published value. (ii) The common assumption ``statistical uncorrelated, systematic fully
+correlated'' is rejected by the data ($\chi^2/{\rm ndf}\approx6$--$9$), because it has no room for
+the extra point-to-point scatter. (iii) The range of $\cs$ over correlation shapes, 0.217--0.237, is
+the same as found with the figure alone (Table~\ref{tab:cs2}).
+
+% =====================================================================
+\section{What this analysis cannot determine}
+\label{sec:cannot}
+% =====================================================================
+
+\begin{itemize}[leftmargin=*]
+\item \textbf{The shape $\rho_{ij}$ of the correlated part.} The data fix only how much of the
+  error is correlated. Results are therefore quoted as a range over shapes.
+\item \textbf{Normalization-like errors.} The observable is a ratio to the 0--5\% class, so a common
+  normalization largely cancels. The fully correlated shape used here is
+  $\delta_i=\sigma_{{\rm tot},i}\,\xi$, which is pinned near $x\approx1$ where the bars are smallest (CMS) and
+  acts as a tilt.
+\item \textbf{Errors on $x$.} Both collaborations call them negligible; they are not included.
+\item \textbf{Fit-function adequacy.} Most correlated fits have $\chi^2/{\rm ndf}>1$. At the
+  precision set by the uncorrelated error ($\sim$ statistical), Eq.~\eqref{eq:gardim} with fixed
+  knee parameters does not describe the data exactly. A model-discrepancy term, or freeing the knee
+  parameters with their priors, would be needed for a final number.
+\item \textbf{Digitized data (ALICE).} The ALICE extraction is validated (published values
+  reproduced) and the CMS extraction agrees with HEPData to $0.5\times10^{-5}$, but the ALICE
+  HEPData tables, with separate statistical and systematic columns, should be used to repeat the
+  test of Sec.~\ref{sec:hep}.
+\end{itemize}
+
+% =====================================================================
+\section{Conclusions}
+% =====================================================================
+
+\begin{enumerate}[leftmargin=*]
+\item 96--99.8\% of each published $\langle p_T\rangle$-vs-multiplicity error bar is
+  correlated. This is measured from the data and validated against the collaborations' own
+  statistical uncertainties on $\cs$.
+\item The uncorrelated part is close to, but not equal to, the statistical error: for CMS the
+  scatter is about three times the published statistical errors, and the data need 6--11\% of
+  the systematic error to act point to point. The usual assumption ``statistical uncorrelated,
+  systematic fully correlated'' is rejected by the data.
+\item Treating the published bars as independent is strongly disfavoured by the data
+  ($\chi^2/{\rm ndf}\approx0.02$--$0.24$).
+\item With the correlations included, $\cs$ moves by up to $\sim$1--2.5 diagonal standard
+  deviations, and its uncertainty can change by a factor of a few in either direction, depending
+  on the unmeasured shape. The effect is therefore of the same order as the quoted systematic
+  uncertainties, and larger for ALICE when the fit includes the dip.
+\item For Bayesian analyses that include these data, the diagonal covariance is not a conservative
+  choice. The minimal improvement is the measured $\rhat$ with a bracketed shape. The decisive
+  information would be the publication of the systematic uncertainty decomposed by source, or the
+  covariance itself.
+\end{enumerate}
+
+\paragraph{Code.} \raggedright \texttt{extract\_cms.py}, \texttt{extract\_alice.py} (vector-PDF extraction),
+\texttt{gp\_rhat.py} (GP fit and profile), \texttt{cs2\_impact.py}, \texttt{range\_scan.py},
+\texttt{closure.py}, \texttt{make\_figures.py}; HEPData: \texttt{load\_hep.py},
+\texttt{hep\_test.py}, \texttt{hep\_cs2.py}, \texttt{make\_fig\_hep.py}.
+
+\end{document}

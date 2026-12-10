@@ -1,0 +1,14 @@
+#: table_doi: 10.17182/hepdata.146016.v1/t3
+#: name: Figure 4
+#: description: The speed of sound, $c^2_{\mathrm{s}}$, as a function of the effective temperature, $T_{\mathrm{eff}}$, with the CMS data point obtained from ultra-central PbPb collision data at $\sqrt{s_{_{\mathrm{NN}}}}=5.02$ TeV.
+#: data_file: figure_4.yaml
+#: keyword cmenergies: 5020
+#: keyword observables: speed of sound
+#: keyword phrases: speed of sound | ultra-central | QCD equation of state
+#: keyword reactions: Pb Pb --> X
+#: eta range,,,$|\eta| < 0.5$
+#: RE,,,PB PB --> Charged X
+#: SQRT(S)/NUCLEON [TeV],,,5.02
+$T_{eff}$ [MeV],$T_{eff}$ [MeV] LOW,$T_{eff}$ [MeV] HIGH,$c_{s}^{2}$,stat +,stat -,sys +,sys -
+219.0,227,211,0.241,0.002,-0.002,0.016,-0.016
+
